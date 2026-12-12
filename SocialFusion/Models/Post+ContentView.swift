@@ -46,7 +46,7 @@ extension Post {
         var attributedString = AttributedString(text)
 
         // Apply default styling that's guaranteed to be visible
-        attributedString.font = .body
+        attributedString.font = .system(.body, design: .default)
         attributedString.foregroundColor = .primary
 
         // Add link detection for URLs

@@ -37,13 +37,13 @@ struct PostAuthorView: View {
             onAuthorTap()
         }
 
-        return HStack(spacing: 12) {
+        return HStack(spacing: 10) {
             // Author avatar
             Button(action: onAuthorTapWithHaptic) {
                 PostAuthorImageView(
                     authorProfilePictureURL: stableAuthorImageURL,
                     platform: stablePlatform,
-                    size: 44,
+                    size: AppTheme.avatarSize,
                     authorName: stableAuthorName
                 )
             }
@@ -68,19 +68,18 @@ struct PostAuthorView: View {
                     Button(action: onAuthorTapWithHaptic) {
                         Text("@\(stableAuthorUsername)")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(stablePlatform.swiftUIColor)
                             .lineLimit(1)
                     }
                     .buttonStyle(PlainButtonStyle())
 
-                    Text("•")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .accessibilityHidden(true)
+                    Spacer(minLength: 6)
 
                     Text(formatRelativeTime(from: stableCreatedAt))
-                        .font(.caption)
+                        .font(.caption.monospacedDigit())
                         .foregroundColor(.secondary)
+                        .lineLimit(1)
+                        .layoutPriority(1)
                 }
             }
             // Both author-name and @username buttons go to the same

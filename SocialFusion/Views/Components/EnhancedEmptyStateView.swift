@@ -297,7 +297,7 @@ struct EnhancedEmptyStateView: View {
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground))
+        .background(AppTheme.surface)
     }
 
     private struct EmptyStatePressStyle: ButtonStyle {

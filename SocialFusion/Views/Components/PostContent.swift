@@ -10,7 +10,7 @@ struct PostContent: View {
 
     var body: some View {
         Text(attributedContent)
-            .font(.body)
+            .font(.system(.body, design: .default))
             .textSelection(.enabled)
     }
 

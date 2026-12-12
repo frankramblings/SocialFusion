@@ -453,7 +453,7 @@ struct ContentView: View {
 
     private var profileContent: some View {
         ZStack {
-            Color(UIColor.systemBackground).ignoresSafeArea()
+            AppTheme.surface.ignoresSafeArea()
             if let account = getCurrentAccount() {
                 ProfileView(
                     account: account,

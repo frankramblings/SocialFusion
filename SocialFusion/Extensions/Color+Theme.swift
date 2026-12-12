@@ -1,4 +1,27 @@
 import SwiftUI
+import UIKit
+
+/// Shared visual tokens for the calm, flat look: one tinted surface,
+/// rounded display type, hairlines instead of shadows.
+enum AppTheme {
+    /// App-wide reading surface. A faint indigo wash in light mode and a
+    /// deep tinted near-black in dark mode, replacing pure white/black.
+    static let surface = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.066, green: 0.063, blue: 0.094, alpha: 1)
+            : UIColor(red: 0.972, green: 0.968, blue: 0.992, alpha: 1)
+    })
+
+    /// Raised surface for cards and banners that sit on the app surface.
+    static let raised = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.115, green: 0.110, blue: 0.155, alpha: 1)
+            : UIColor.white
+    })
+
+    /// Avatar size in timeline rows.
+    static let avatarSize: CGFloat = 38
+}
 
 extension Color {
     static var primaryColor: Color {

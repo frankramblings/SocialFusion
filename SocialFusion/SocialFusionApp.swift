@@ -107,6 +107,7 @@ struct SocialFusionApp: App {
                 }
             } else if serviceManager.accounts.isEmpty && !hasCompletedOnboarding {
                 OnboardingView()
+                    .fontDesign(.rounded)
                     .environmentObject(serviceManager)
                     .environmentObject(appVersionManager)
                     .environmentObject(oauthManager)
@@ -125,6 +126,7 @@ struct SocialFusionApp: App {
                     .enableLiquidGlass()
             } else {
                 ContentView()
+                    .fontDesign(.rounded)
                     .environmentObject(serviceManager)
                     .environmentObject(appVersionManager)
                     .environmentObject(oauthManager)

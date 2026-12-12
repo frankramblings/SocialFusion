@@ -674,7 +674,7 @@ struct PostCardView: View {
         }
         .padding(.horizontal, 12)  // Reduced from 16 to give more space for content
         .padding(.vertical, 12)  // Apple standard: 12pt container padding
-        .background(Color(.systemBackground))
+        .background(AppTheme.surface)
         .contentShape(Rectangle())
         .onTapGesture {
             // Only handle tap if banner wasn't tapped
