@@ -284,7 +284,7 @@ struct FullscreenMediaView: View {
                                 !altText.isEmpty
                             {
                                 HStack {
-                                    Text(altText)
+                                    TranslatableAltText(attachmentID: allMedia[currentIndex].id, text: altText)
                                         .font(.callout)
                                         .fontWeight(.medium)
                                         .foregroundColor(.white)

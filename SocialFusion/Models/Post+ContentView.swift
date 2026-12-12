@@ -1469,7 +1469,7 @@ enum TranslationBridgeState: Equatable {
 
 /// iOS 18+: on-device Apple Translation, result returned as a string for in-place display.
 /// iOS 17.4+: falls back to Apple's system translation sheet.
-private struct SystemTranslationBridge: ViewModifier {
+struct SystemTranslationBridge: ViewModifier {
     let text: String
     let source: String?
     @Binding var phase: TranslationBridgeState
@@ -1520,5 +1520,87 @@ private struct ModernBridge: ViewModifier {
                     await MainActor.run { phase = .failed }
                 }
             }
+    }
+}
+
+// MARK: - Alt text translation
+
+/// Image description shown in the fullscreen viewer, with an in-place Translate control for foreign-language alt text.
+struct TranslatableAltText: View {
+    let attachmentID: String
+    let text: String
+
+    @State private var phase: TranslationBridgeState = .idle
+    @State private var showingOriginal = false
+    @State private var foreign: String?
+    @State private var showSystemSheet = false
+
+    private var key: String { "alt:" + attachmentID }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if case .done(let t) = phase, !showingOriginal {
+                Text(t)
+            } else {
+                Text(text)
+            }
+            if foreign != nil || phase != .idle {
+                controls
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: phase)
+        .task(id: key) {
+            let store = PostTranslationStore.shared
+            foreign = store.foreignLanguage(for: key, text: text)
+            if let cached = store.translation(for: key) { phase = .done(cached) }
+        }
+        .modifier(
+            SystemTranslationBridge(
+                text: text.trimmingCharacters(in: .whitespacesAndNewlines),
+                source: foreign,
+                phase: $phase,
+                showSystemSheet: $showSystemSheet
+            )
+        )
+        .onChange(of: phase) { _, new in
+            if case .done(let t) = new {
+                PostTranslationStore.shared.save(t, for: key)
+                showingOriginal = false
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var controls: some View {
+        HStack(spacing: 6) {
+            switch phase {
+            case .idle, .failed:
+                Button {
+                    phase = .requested
+                } label: {
+                    Label(phase == .failed ? "Couldn't translate. Try again" : "Translate", systemImage: "translate")
+                        .font(.footnote.weight(.semibold))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.yellow)
+            case .requested:
+                ProgressView().controlSize(.small).tint(.white)
+                Text("Translating…").font(.footnote).foregroundStyle(.white.opacity(0.7))
+            case .done:
+                Text(showingOriginal ? "Original" : "Translated from \(languageName)")
+                    .font(.footnote).foregroundStyle(.white.opacity(0.7))
+                Button(showingOriginal ? "Show translation" : "Show original") {
+                    showingOriginal.toggle()
+                }
+                .buttonStyle(.plain)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.yellow)
+            }
+        }
+    }
+
+    private var languageName: String {
+        guard let foreign else { return "another language" }
+        return Locale.current.localizedString(forLanguageCode: foreign) ?? foreign
     }
 }
