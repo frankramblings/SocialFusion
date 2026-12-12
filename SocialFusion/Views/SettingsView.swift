@@ -387,8 +387,7 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(AppTheme.surface)
             .navigationTitle("Settings")
-            .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .legacyNavigationBarMaterial()
             .sheet(isPresented: $showingAbout) {
                 AboutView()
             }
@@ -662,8 +661,7 @@ struct AboutView: View {
                 .frame(maxWidth: .infinity)
                 .padding()
             }
-            .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .legacyNavigationBarMaterial()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
@@ -697,8 +695,7 @@ struct WebContentView: View {
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .legacyNavigationBarMaterial()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {

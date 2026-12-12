@@ -168,8 +168,7 @@ struct AddAccountView: View {
             }
 
             .navigationBarBackButtonHidden(true)
-            .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .legacyNavigationBarMaterial()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {

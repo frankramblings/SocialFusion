@@ -125,8 +125,7 @@ struct AccountsView: View {
                 }
             }
 
-            .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .legacyNavigationBarMaterial()
             .sheet(isPresented: $showingAddAccount) {
                 AddAccountView()
                     .environmentObject(serviceManager)

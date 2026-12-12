@@ -54,6 +54,13 @@ struct LiquidGlassConfiguration {
     static func configureAppearance() {
         guard isLiquidGlassAvailable else { return }
 
+        // iOS 26+ draws navigation and tab bars in the system's own Liquid
+        // Glass, with scroll-edge effects and the user's glass tint setting.
+        // Apple's adoption guidance is to remove custom bar backgrounds and
+        // item appearances there, so the UIKit overrides below are only for
+        // iOS 17-18.
+        if #available(iOS 26.0, *) { return }
+
         // Configure navigation bar appearance
         configureNavigationBarAppearance()
 
@@ -295,6 +302,20 @@ extension View {
 
     func enableLiquidGlass() -> some View {
         self.modifier(LiquidGlassAppModifier())
+    }
+
+    /// Material navigation bar background for iOS 17-18 only. On iOS 26+ the
+    /// system bar is Liquid Glass with a scroll-edge effect, and a forced
+    /// material background sits on top of it, so this is a no-op there.
+    @ViewBuilder
+    func legacyNavigationBarMaterial() -> some View {
+        if #available(iOS 26.0, *) {
+            self
+        } else {
+            self
+                .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
+        }
     }
 
     /// Applies a clear glass tab bar background on iOS 26+, with graceful fallback.

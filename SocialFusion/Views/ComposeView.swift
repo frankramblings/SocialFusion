@@ -1909,8 +1909,7 @@ struct ComposeView: View {
                 }
             }
             .modifier(lifecycleModifier)
-            .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .legacyNavigationBarMaterial()
             // Block swipe-to-dismiss while a post is being published —
             // a stray pull during the toolbar ProgressView leaves the
             // user staring at a closed sheet while the post continues
