@@ -270,7 +270,6 @@ struct BoostBannerView<ViewModel: BoostBannerViewModel>: View {
             x: 0,
             y: isExpanded ? 2 : 0.5
         )
-        .background(liquidGlassBackground)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .onChange(of: isExpanded) { _, newValue in
             withAnimation(newValue ? expandAnimation : collapseAnimation) {
@@ -289,8 +288,10 @@ struct BoostBannerView<ViewModel: BoostBannerViewModel>: View {
     private var containerBackground: some View {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             .fill(
+                // Flat, opaque surface in both states: Liquid Glass belongs to
+                // bars and controls, not to content inside the timeline.
                 isExpanded
-                    ? AnyShapeStyle(Color.clear)
+                    ? AnyShapeStyle(AppTheme.raised)
                     : AnyShapeStyle(AppTheme.surface)
             )
             .animation(isExpanded ? expandAnimation : collapseAnimation, value: isExpanded)
@@ -303,19 +304,6 @@ struct BoostBannerView<ViewModel: BoostBannerViewModel>: View {
                 lineWidth: isExpanded ? 0.5 : 1
             )
             .animation(isExpanded ? expandAnimation : collapseAnimation, value: isExpanded)
-    }
-
-    @ViewBuilder
-    private var liquidGlassBackground: some View {
-        if isExpanded {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(.clear)
-                .advancedLiquidGlass(
-                    variant: .morphing,
-                    intensity: 0.9,
-                    morphingState: isPressed ? .pressed : .expanded
-                )
-        }
     }
 
     private func handleBannerTap() {

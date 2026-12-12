@@ -115,7 +115,6 @@ struct ExpandingReplyBanner: View {
 
     // MARK: - Environment
     @EnvironmentObject private var serviceManager: SocialServiceManager
-    @Environment(\.isLiquidGlassEnabled) private var isLiquidGlassEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // Use the shared PostParentCache instance
@@ -253,22 +252,6 @@ struct ExpandingReplyBanner: View {
     }
 
     private var platformColor: Color { network.swiftUIColor }
-
-    // Liquid glass morphing state based on banner state
-    private var liquidGlassMorphingState: MorphingState {
-        if isPressed {
-            return .pressed
-        } else if isExpanded {
-            return .expanded
-        } else {
-            return .idle
-        }
-    }
-
-    // Liquid glass variant based on expansion state
-    private var liquidGlassVariant: LiquidGlassVariant {
-        return isExpanded ? .morphing : .regular
-    }
 
     // MARK: - Extracted Subviews (helps type-checker)
 
@@ -473,8 +456,10 @@ struct ExpandingReplyBanner: View {
     private var containerBackground: some View {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             .fill(
+                // Flat, opaque surface in both states: Liquid Glass belongs to
+                // bars and controls, not to content inside the timeline.
                 isExpanded
-                    ? AnyShapeStyle(Color.clear)
+                    ? AnyShapeStyle(AppTheme.raised)
                     : AnyShapeStyle(AppTheme.surface)
             )
             .animation(isExpanded ? expandAnimation : collapseAnimation, value: isExpanded)
@@ -487,19 +472,6 @@ struct ExpandingReplyBanner: View {
                 lineWidth: isExpanded ? 0.5 : 1
             )
             .animation(isExpanded ? expandAnimation : collapseAnimation, value: isExpanded)
-    }
-
-    @ViewBuilder
-    private var liquidGlassBackground: some View {
-        if isExpanded {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(.clear)
-                .advancedLiquidGlass(
-                    variant: liquidGlassVariant,
-                    intensity: 0.9,
-                    morphingState: liquidGlassMorphingState
-                )
-        }
     }
 
     var body: some View {
@@ -554,7 +526,6 @@ struct ExpandingReplyBanner: View {
             x: 0,
             y: isExpanded ? 2 : 0.5
         )
-        .background(liquidGlassBackground)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .onAppear {
             Task { @MainActor in
@@ -696,22 +667,25 @@ struct ExpandingReplyBanner: View {
     }
 }
 
-// Enhanced skeleton loading state with liquid glass shimmer effects
+// Skeleton loading state for the parent post preview
 struct ParentPostSkeleton: View {
     @State private var shimmerOffset: CGFloat = -200
-    @Environment(\.isLiquidGlassEnabled) private var isLiquidGlassEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private func placeholderBar(width: CGFloat? = nil, height: CGFloat, radius: CGFloat = 4)
+        -> some View
+    {
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .fill(Color(.tertiarySystemFill))
+            .frame(width: width, height: height)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
-                // Avatar skeleton with liquid glass shimmer effect
+                // Avatar placeholder with shimmer
                 Circle()
-                    .fill(AppTheme.surface)
-                    .overlay(
-                        Circle()
-                            .fill(.ultraThinMaterial)
-                    )
+                    .fill(Color(.tertiarySystemFill))
                     .frame(width: 36, height: 36)
                     .overlay(
                         Circle()
@@ -727,80 +701,23 @@ struct ParentPostSkeleton: View {
                                 )
                             )
                             .offset(x: shimmerOffset)
-                            .clipped()
                     )
-                    .advancedLiquidGlass(
-                        variant: .clear, intensity: 0.6, morphingState: .transitioning)
+                    .clipShape(Circle())
 
                 VStack(alignment: .leading, spacing: 4) {
-                    // Username skeleton with liquid glass
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(AppTheme.surface)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .fill(.ultraThinMaterial)
-                        )
-                        .frame(width: 85, height: 14)
-                        .advancedLiquidGlass(
-                            variant: .clear, intensity: 0.5, morphingState: .transitioning)
-
-                    // Handle skeleton with liquid glass
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(AppTheme.surface)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                                .fill(.ultraThinMaterial)
-                        )
-                        .frame(width: 65, height: 11)
-                        .advancedLiquidGlass(
-                            variant: .clear, intensity: 0.4, morphingState: .transitioning)
+                    placeholderBar(width: 85, height: 14, radius: 6)
+                    placeholderBar(width: 65, height: 11)
                 }
 
                 Spacer()
 
-                // Time skeleton with liquid glass
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(AppTheme.surface)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .fill(.ultraThinMaterial)
-                    )
-                    .frame(width: 35, height: 11)
-                    .advancedLiquidGlass(
-                        variant: .clear, intensity: 0.4, morphingState: .transitioning)
+                placeholderBar(width: 35, height: 11)
             }
 
-            // Content skeleton with varied widths and liquid glass effects
             VStack(alignment: .leading, spacing: 6) {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(AppTheme.surface)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .fill(.ultraThinMaterial)
-                    )
-                    .frame(height: 14)
-                    .advancedLiquidGlass(
-                        variant: .clear, intensity: 0.5, morphingState: .transitioning)
-
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(AppTheme.surface)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .fill(.ultraThinMaterial)
-                    )
-                    .frame(width: 220, height: 14)
-                    .advancedLiquidGlass(
-                        variant: .clear, intensity: 0.4, morphingState: .transitioning)
-
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(AppTheme.surface)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .fill(.ultraThinMaterial)
-                    )
-                    .frame(width: 160, height: 14)
-                    .advancedLiquidGlass(
-                        variant: .clear, intensity: 0.3, morphingState: .transitioning)
+                placeholderBar(height: 14)
+                placeholderBar(width: 220, height: 14)
+                placeholderBar(width: 160, height: 14)
             }
             .padding(.leading, 4)
         }

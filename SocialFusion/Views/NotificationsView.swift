@@ -411,7 +411,6 @@ struct FilterButton: View {
                 .foregroundColor(isSelected ? .accentColor : .secondary)
                 .opacity(opacity)
                 .cornerRadius(20)
-                .conditionalLiquidGlass(enabled: isSelected, prominence: .thin)
                 .overlay(
                     Capsule()
                         .stroke(isSelected ? Color.accentColor.opacity(0.3) : Color(.systemGray4), lineWidth: 1)
