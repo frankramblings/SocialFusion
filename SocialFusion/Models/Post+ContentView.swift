@@ -1313,7 +1313,15 @@ final class PostTranslationStore {
     func translation(for postID: String) -> String? { translations[postID] }
     func save(_ text: String, for postID: String) { translations[postID] = text }
 
+    static let readLanguagesKey = "translationReadLanguages"  // comma-separated codes; empty = follow iOS
+    static let targetLanguageKey = "translationTargetLanguage"  // code; empty = follow iOS
+
+    func clearDetection() { detected.removeAll() }
+
     static var targetLanguage: Locale.Language {
+        if let code = UserDefaults.standard.string(forKey: targetLanguageKey), !code.isEmpty {
+            return Locale.Language(identifier: code)
+        }
         if let first = Locale.preferredLanguages.first {
             return Locale.Language(identifier: first)
         }
@@ -1338,6 +1346,15 @@ final class PostTranslationStore {
     }
 
     nonisolated static func readerLanguages() -> Set<String> {
+        let stored = (UserDefaults.standard.string(forKey: "translationReadLanguages") ?? "")
+            .split(separator: ",").map(String.init).filter { !$0.isEmpty }
+        if !stored.isEmpty {
+            var set = Set(stored)
+            if let target = UserDefaults.standard.string(forKey: "translationTargetLanguage"), !target.isEmpty {
+                set.insert(target)
+            }
+            return set
+        }
         var codes = Set(Locale.preferredLanguages.compactMap { Locale.Language(identifier: $0).languageCode?.identifier })
         if let current = Locale.current.language.languageCode?.identifier { codes.insert(current) }
         return codes

@@ -233,6 +233,12 @@ struct SettingsView: View {
                     }
                 }
 
+                Section(header: Text("Translation")) {
+                    NavigationLink(destination: TranslationSettingsView()) {
+                        Label("Languages", systemImage: "translate")
+                    }
+                }
+
                 Section(header: Text("Accessibility")) {
                     Toggle(
                         "High-Contrast Network Indicators",
@@ -1073,5 +1079,66 @@ private struct MergedIdentitiesManagementView: View {
             HapticEngine.selection.trigger()
             mergedIdentityStore.unmerge(id: merge.id)
         }
+    }
+}
+
+
+// MARK: - Translation settings
+
+struct TranslationSettingsView: View {
+    @AppStorage("translationReadLanguages") private var readCSV = ""
+    @AppStorage("translationTargetLanguage") private var target = ""
+
+    private static let codes = [
+        "en", "es", "fr", "de", "it", "pt", "nl", "sv", "da", "nb", "fi", "pl", "cs", "uk", "ru",
+        "tr", "ar", "he", "hi", "id", "th", "vi", "ja", "ko", "zh",
+    ]
+
+    private func name(_ code: String) -> String {
+        Locale.current.localizedString(forLanguageCode: code) ?? code
+    }
+
+    private var selected: Set<String> {
+        Set(readCSV.split(separator: ",").map(String.init))
+    }
+
+    private var systemName: String {
+        let code = Locale.preferredLanguages.first.flatMap { Locale.Language(identifier: $0).languageCode?.identifier } ?? "en"
+        return name(code)
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Translate into", selection: $target) {
+                    Text("Match iOS (\(systemName))").tag("")
+                    ForEach(Self.codes, id: \.self) { Text(name($0)).tag($0) }
+                }
+            }
+
+            Section(
+                header: Text("Languages I read"),
+                footer: Text("Posts in these languages never show a Translate button. Leave all unchecked to use your iOS language list.")
+            ) {
+                ForEach(Self.codes, id: \.self) { code in
+                    Button {
+                        var set = selected
+                        if set.contains(code) { set.remove(code) } else { set.insert(code) }
+                        readCSV = set.sorted().joined(separator: ",")
+                    } label: {
+                        HStack {
+                            Text(name(code)).foregroundStyle(.primary)
+                            Spacer()
+                            if selected.contains(code) {
+                                Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Translation")
+        .onChange(of: readCSV) { _, _ in PostTranslationStore.shared.clearDetection() }
+        .onChange(of: target) { _, _ in PostTranslationStore.shared.clearDetection() }
     }
 }
