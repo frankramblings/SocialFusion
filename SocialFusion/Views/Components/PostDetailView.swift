@@ -200,6 +200,7 @@ struct PostDetailView: View {
         .safeAreaInset(edge: .bottom) {
             inlineReplyBar
         }
+        .background(AppTheme.surface.ignoresSafeArea())
         .background(postDetailKeyboardShortcuts)
         .toolbarBackground(.clear, for: .navigationBar)
         .toolbar {
@@ -1014,6 +1015,10 @@ struct PostDetailView: View {
                         error.localizedDescription)
                     self.threadError = error
                     self.isLoadingThread = false
+                    // The content stays at opacity 0 until the thread has
+                    // loaded and positioned. If the fetch fails, reveal the
+                    // tapped post instead of leaving a blank screen.
+                    self.isInitialPositioned = true
                 }
             }
         }
