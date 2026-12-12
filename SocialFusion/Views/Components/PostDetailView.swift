@@ -1173,7 +1173,7 @@ struct SelectedPostView: View {
                         authorName: post.authorName
                     )
                     .frame(width: 48, height: 48)
-                    .background(Color(.systemBackground))  // Solid punch-out
+                    .background(AppTheme.surface)  // Solid punch-out
                     .clipShape(Circle())
                 }
                 .frame(width: 60)
@@ -1335,7 +1335,7 @@ struct PostRow: View {
                     authorName: post.authorName
                 )
                 .frame(width: profileImageSize, height: profileImageSize)
-                .background(Color(.systemBackground))  // Punch-out — hides the thread line behind the avatar circle
+                .background(AppTheme.surface)  // Punch-out — hides the thread line behind the avatar circle
                 .clipShape(Circle())
                 // Push the avatar down to line up with the author name in
                 // the adjacent content column. The content VStack has

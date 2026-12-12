@@ -80,7 +80,7 @@ public struct QuotedPostView: View {
                     )
                     .background(
                         Circle()
-                            .fill(Color(.systemBackground))
+                            .fill(AppTheme.surface)
                             .frame(width: 18, height: 18)
                             .overlay(
                                 Circle()

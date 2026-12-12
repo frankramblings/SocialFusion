@@ -60,7 +60,7 @@ struct ProfileTabBar: View {
         let safeTop = geo.safeAreaInsets.top
         // Nav bar is ~44pt; pinned when tab bar's global minY is near safe area + nav bar
         let threshold = safeTop + 44 + 4  // 4pt tolerance
-        Color(.systemBackground)
+        AppTheme.surface
           .preference(
             key: TabBarPinnedKey.self,
             value: TabBarPinnedValue(minY: geo.frame(in: .global).minY, threshold: threshold)

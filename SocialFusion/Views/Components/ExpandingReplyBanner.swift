@@ -316,7 +316,7 @@ struct ExpandingReplyBanner: View {
     private var collapsedBackground: some View {
         if !isExpanded {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color(.systemBackground))
+                .fill(AppTheme.surface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .stroke(Color.secondary.opacity(0.2), lineWidth: 1)
@@ -475,7 +475,7 @@ struct ExpandingReplyBanner: View {
             .fill(
                 isExpanded
                     ? AnyShapeStyle(Color.clear)
-                    : AnyShapeStyle(Color(.systemBackground))
+                    : AnyShapeStyle(AppTheme.surface)
             )
             .animation(isExpanded ? expandAnimation : collapseAnimation, value: isExpanded)
     }
@@ -544,7 +544,7 @@ struct ExpandingReplyBanner: View {
                 .frame(height: isExpanded ? nil : 0)
                 .clipped()
                 .animation(isExpanded ? expandAnimation : collapseAnimation, value: showContent)
-                .background(Color(.systemBackground).opacity(0.01))
+                .background(AppTheme.surface.opacity(0.01))
         }
         .background(containerBackground)
         .overlay(containerOverlay)
@@ -707,7 +707,7 @@ struct ParentPostSkeleton: View {
             HStack(spacing: 12) {
                 // Avatar skeleton with liquid glass shimmer effect
                 Circle()
-                    .fill(Color(.systemBackground))
+                    .fill(AppTheme.surface)
                     .overlay(
                         Circle()
                             .fill(.ultraThinMaterial)
@@ -735,7 +735,7 @@ struct ParentPostSkeleton: View {
                 VStack(alignment: .leading, spacing: 4) {
                     // Username skeleton with liquid glass
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(Color(.systemBackground))
+                        .fill(AppTheme.surface)
                         .overlay(
                             RoundedRectangle(cornerRadius: 6, style: .continuous)
                                 .fill(.ultraThinMaterial)
@@ -746,7 +746,7 @@ struct ParentPostSkeleton: View {
 
                     // Handle skeleton with liquid glass
                     RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(Color(.systemBackground))
+                        .fill(AppTheme.surface)
                         .overlay(
                             RoundedRectangle(cornerRadius: 4, style: .continuous)
                                 .fill(.ultraThinMaterial)
@@ -760,7 +760,7 @@ struct ParentPostSkeleton: View {
 
                 // Time skeleton with liquid glass
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(Color(.systemBackground))
+                    .fill(AppTheme.surface)
                     .overlay(
                         RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .fill(.ultraThinMaterial)
@@ -773,7 +773,7 @@ struct ParentPostSkeleton: View {
             // Content skeleton with varied widths and liquid glass effects
             VStack(alignment: .leading, spacing: 6) {
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(Color(.systemBackground))
+                    .fill(AppTheme.surface)
                     .overlay(
                         RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .fill(.ultraThinMaterial)
@@ -783,7 +783,7 @@ struct ParentPostSkeleton: View {
                         variant: .clear, intensity: 0.5, morphingState: .transitioning)
 
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(Color(.systemBackground))
+                    .fill(AppTheme.surface)
                     .overlay(
                         RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .fill(.ultraThinMaterial)
@@ -793,7 +793,7 @@ struct ParentPostSkeleton: View {
                         variant: .clear, intensity: 0.4, morphingState: .transitioning)
 
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(Color(.systemBackground))
+                    .fill(AppTheme.surface)
                     .overlay(
                         RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .fill(.ultraThinMaterial)

@@ -39,7 +39,7 @@ struct BoostBanner: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Color(.systemBackground))
+        .background(AppTheme.surface)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -197,7 +197,7 @@ struct BoostBannerView<ViewModel: BoostBannerViewModel>: View {
     private var collapsedBackground: some View {
         if !isExpanded {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color(.systemBackground))
+                .fill(AppTheme.surface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .stroke(Color.secondary.opacity(0.2), lineWidth: 1)
@@ -260,7 +260,7 @@ struct BoostBannerView<ViewModel: BoostBannerViewModel>: View {
                 .frame(height: isExpanded ? nil : 0)
                 .clipped()
                 .animation(isExpanded ? expandAnimation : collapseAnimation, value: showContent)
-                .background(Color(.systemBackground).opacity(0.01))
+                .background(AppTheme.surface.opacity(0.01))
         }
         .background(containerBackground)
         .overlay(containerOverlay)
@@ -291,7 +291,7 @@ struct BoostBannerView<ViewModel: BoostBannerViewModel>: View {
             .fill(
                 isExpanded
                     ? AnyShapeStyle(Color.clear)
-                    : AnyShapeStyle(Color(.systemBackground))
+                    : AnyShapeStyle(AppTheme.surface)
             )
             .animation(isExpanded ? expandAnimation : collapseAnimation, value: isExpanded)
     }
@@ -464,7 +464,7 @@ struct OverlappingAvatarStack: View {
                 BoosterAvatarView(url: user.avatarURL, size: size)
                     .overlay(
                         Circle()
-                            .stroke(Color(.systemBackground), lineWidth: 1)
+                            .stroke(AppTheme.surface, lineWidth: 1)
                     )
             }
         }

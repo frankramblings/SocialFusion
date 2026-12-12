@@ -90,7 +90,7 @@ public struct QuotePostView: View {
                 .frame(width: 36, height: 36)
                 .overlay(
                     Circle()
-                        .stroke(Color(.systemBackground), lineWidth: 1)
+                        .stroke(AppTheme.surface, lineWidth: 1)
                 )
 
                 PlatformDot(
@@ -98,7 +98,7 @@ public struct QuotePostView: View {
                 )
                 .background(
                     Circle()
-                        .fill(Color(.systemBackground))
+                        .fill(AppTheme.surface)
                         .frame(width: 20, height: 20)
                         .overlay(
                             Circle()

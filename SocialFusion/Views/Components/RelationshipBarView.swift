@@ -148,7 +148,7 @@ struct RelationshipBarView: View {
       }
       .padding(.horizontal, 16)
       .padding(.vertical, 12)
-      .background(Color(.systemBackground))
+      .background(AppTheme.surface)
       
       // Relationship indicators
       if viewModel.state.isFollowedBy || viewModel.state.isMutual {

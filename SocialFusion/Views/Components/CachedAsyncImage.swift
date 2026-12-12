@@ -432,7 +432,7 @@ struct CachedAsyncImage<Content: View, Placeholder: View>: View {
                 .background(
                     // System background so the badge doesn't render as a
                     // bright white dot on dark thumbnails.
-                    Circle().fill(Color(.systemBackground)).frame(width: 16, height: 16)
+                    Circle().fill(AppTheme.surface).frame(width: 16, height: 16)
                 )
                 .offset(x: 6, y: 6)
         }

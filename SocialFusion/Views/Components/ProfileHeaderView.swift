@@ -49,7 +49,7 @@ struct StickyProfileBanner: View {
 
         // Bottom gradient: soft fade into content area
         LinearGradient(
-          colors: [.clear, Color(.systemBackground).opacity(0.6)],
+          colors: [.clear, AppTheme.surface.opacity(0.6)],
           startPoint: .top,
           endPoint: .bottom
         )
@@ -235,7 +235,7 @@ struct ProfileHeaderView: View {
       fieldsSection
       statsRow
     }
-    .background(Color(.systemBackground))
+    .background(AppTheme.surface)
     // Depth shadow: content lifts off the banner as you scroll
     .shadow(
       color: .black.opacity(scrollOffset < 0 ? min(0.12, Double(-scrollOffset) / 200.0 * 0.12) : 0),
@@ -307,7 +307,7 @@ struct ProfileHeaderView: View {
       }
     }
     .frame(width: Layout.avatarSize, height: Layout.avatarSize)
-    .overlay(Circle().stroke(Color(.systemBackground), lineWidth: Layout.avatarBorderWidth))
+    .overlay(Circle().stroke(AppTheme.surface, lineWidth: Layout.avatarBorderWidth))
     .overlay(alignment: .bottomTrailing) {
       PlatformLogoBadge(
         platform: profile.platform,

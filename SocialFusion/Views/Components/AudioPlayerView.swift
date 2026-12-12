@@ -273,7 +273,7 @@ struct AudioPlayerView: View {
             if colorScheme == .dark {
                 Color(.systemGray6)
             } else {
-                Color(.systemBackground)
+                AppTheme.surface
             }
         }
     }

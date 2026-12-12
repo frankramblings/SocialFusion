@@ -54,7 +54,7 @@ struct AccountTimelineView: View {
 
     var body: some View {
         ZStack {
-            Color(.systemBackground)
+            AppTheme.surface
                 .ignoresSafeArea()
 
             if controller.isLoading && controller.posts.isEmpty {

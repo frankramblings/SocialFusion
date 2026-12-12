@@ -98,7 +98,7 @@ struct ProfileView: View {
             if viewModel.profile != nil {
               ProfileTabBar(selectedTab: $viewModel.selectedTab)
                 .padding(.vertical, 4)
-                .background(Color(.systemBackground))
+                .background(AppTheme.surface)
             }
           }
         }
@@ -508,7 +508,7 @@ struct ProfileView: View {
         Circle()
           .fill(Color(.systemGray4))
           .frame(width: 72, height: 72)
-          .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 3))
+          .overlay(Circle().stroke(AppTheme.surface, lineWidth: 3))
           .offset(y: -24)
         Spacer()
       }

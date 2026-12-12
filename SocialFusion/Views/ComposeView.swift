@@ -167,7 +167,7 @@ struct ReplyContextHeader: View {
             .padding(.horizontal, 16)
         }
         .padding(.bottom, 8)
-        .background(Color(.systemBackground))
+        .background(AppTheme.surface)
         .overlay(
             Divider(),
             alignment: .bottom
@@ -1101,7 +1101,7 @@ struct ComposeView: View {
             }
             .padding(.horizontal)
             .padding(.vertical, 12)
-            .background(Color(.systemBackground))
+            .background(AppTheme.surface)
             .overlay(
                 Divider(),
                 alignment: .bottom
@@ -1231,7 +1231,7 @@ struct ComposeView: View {
                                 .padding(12)
                                 .background(
                                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .fill(Color(.systemBackground))
+                                        .fill(AppTheme.surface)
                                         .shadow(
                                             color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
                                 )
@@ -1531,7 +1531,7 @@ struct ComposeView: View {
             }
             .frame(height: 120)
             .padding(.vertical, 10)
-            .background(Color(.systemBackground))
+            .background(AppTheme.surface)
             .overlay(
                 Divider(),
                 alignment: .bottom
@@ -1677,7 +1677,7 @@ struct ComposeView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Color(.systemBackground))
+        .background(AppTheme.surface)
         .overlay(
             Divider(),
             alignment: .top

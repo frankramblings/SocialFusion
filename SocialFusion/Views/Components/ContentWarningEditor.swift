@@ -50,7 +50,7 @@ struct ContentWarningEditor: View {
           .padding(.vertical, 10)
           .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-              .fill(Color(.systemBackground))
+              .fill(AppTheme.surface)
               .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                   .strokeBorder(Color.orange.opacity(0.25), lineWidth: 0.5)

@@ -62,7 +62,7 @@ struct PostAuthorImageView: View {
 
             // Border overlay
             Circle()
-                .stroke(Color(.systemBackground), lineWidth: 1)
+                .stroke(AppTheme.surface, lineWidth: 1)
                 .frame(width: size, height: size)
 
             // Platform indicator badge with SVG logo and full Liquid Glass

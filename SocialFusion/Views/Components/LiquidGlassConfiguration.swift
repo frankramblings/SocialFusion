@@ -138,7 +138,7 @@ struct ConditionalLiquidGlassModifier: ViewModifier {
             content
                 .background(
                     RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .fill(Color(.systemBackground))
+                        .fill(AppTheme.surface)
                         .shadow(color: .black.opacity(0.1), radius: 1, x: 0, y: 0.5)
                 )
         }

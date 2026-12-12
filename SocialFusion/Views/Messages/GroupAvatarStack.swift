@@ -18,7 +18,7 @@ struct GroupAvatarStack: View {
         avatarImage(urlString: avatar.url, initial: avatar.initial)
           .frame(width: avatarSize, height: avatarSize)
           .clipShape(Circle())
-          .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 2))
+          .overlay(Circle().stroke(AppTheme.surface, lineWidth: 2))
           .offset(x: xOffset(for: index), y: yOffset(for: index))
       }
     }

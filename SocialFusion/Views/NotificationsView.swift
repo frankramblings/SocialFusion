@@ -256,7 +256,7 @@ struct NotificationsView: View {
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.95)))
             }
         }
-        .background(Color(.systemBackground))
+        .background(AppTheme.surface)
         .background(notificationsKeyboardShortcut)
         .toolbarBackground(.hidden, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)

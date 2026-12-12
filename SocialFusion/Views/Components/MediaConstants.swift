@@ -5,7 +5,7 @@ enum MediaConstants {
     /// Corner radius values for different contexts
     enum CornerRadius {
         /// Standard feed images (SingleImageView, GridImageView, QuotePostView)
-        static let feed: CGFloat = 12
+        static let feed: CGFloat = 14
         
         /// Compact reply row images
         static let compact: CGFloat = 10
@@ -30,7 +30,7 @@ enum MediaConstants {
     /// Visual polish values
     enum Visual {
         /// Shadow for images
-        static let shadowColor = Color.black.opacity(0.05)
+        static let shadowColor = Color.clear
         static let shadowRadius: CGFloat = 2
         static let shadowY: CGFloat = 1
         

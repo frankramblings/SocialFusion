@@ -32,7 +32,7 @@ struct PostShareButton: View {
             onTap()
         }) {
             Image(systemName: showConfirmation ? "checkmark.circle.fill" : "square.and.arrow.up")
-                .font(.system(size: 18))
+                .font(.system(size: 16))
                 .foregroundColor(showConfirmation ? .green : .secondary)
                 .scaleEffect(showConfirmation ? 1.08 : 1.0)
                 .contentTransition(.symbolEffect(.replace.offUp))

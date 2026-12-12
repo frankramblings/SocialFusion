@@ -142,11 +142,11 @@ private struct CheckmarkShape: Shape {
 
 #Preview("Caught Up") {
   CaughtUpMarker()
-    .background(Color(.systemBackground))
+    .background(AppTheme.surface)
 }
 
 #Preview("Caught Up — Dark") {
   CaughtUpMarker()
-    .background(Color(.systemBackground))
+    .background(AppTheme.surface)
     .preferredColorScheme(.dark)
 }

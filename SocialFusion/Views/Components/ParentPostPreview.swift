@@ -28,7 +28,7 @@ struct ParentPostPreview: View {
                     .frame(width: 36, height: 36)
                     .overlay(
                         Circle()
-                            .stroke(Color(.systemBackground), lineWidth: 1.5)
+                            .stroke(AppTheme.surface, lineWidth: 1.5)
                     )
                     .scaleEffect(isPressed ? 0.95 : 1.0)
 
@@ -38,7 +38,7 @@ struct ParentPostPreview: View {
                     )
                     .background(
                         Circle()
-                            .fill(Color(.systemBackground))
+                            .fill(AppTheme.surface)
                             .frame(width: 20, height: 20)
                             .overlay(
                                 Circle()
@@ -164,10 +164,10 @@ struct ParentPostMediaView: View {
                         LinearGradient(
                             colors: [
                                 Color.clear,
-                                Color(.systemBackground).opacity(0.1),
-                                Color(.systemBackground).opacity(0.3),
-                                Color(.systemBackground).opacity(0.6),
-                                Color(.systemBackground),
+                                AppTheme.surface.opacity(0.1),
+                                AppTheme.surface.opacity(0.3),
+                                AppTheme.surface.opacity(0.6),
+                                AppTheme.surface,
                             ],
                             startPoint: .top,
                             endPoint: .bottom

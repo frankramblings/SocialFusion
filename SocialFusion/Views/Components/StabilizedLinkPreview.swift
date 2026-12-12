@@ -257,7 +257,7 @@ private struct StabilizedLinkLoadingView: View {
         }
         .background(
             RoundedRectangle(cornerRadius: MediaConstants.CornerRadius.feed, style: .continuous)
-                .fill(Color(.systemGray6).opacity(0.5))
+                .fill(AppTheme.raised)
         )
         .overlay(
             RoundedRectangle(cornerRadius: MediaConstants.CornerRadius.feed, style: .continuous).stroke(
@@ -493,7 +493,7 @@ private struct StabilizedLinkRichContentView: View {
             }
             .background(
                 RoundedRectangle(cornerRadius: MediaConstants.CornerRadius.feed, style: .continuous)
-                    .fill(Color(.systemGray6).opacity(0.5))
+                    .fill(AppTheme.raised)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: MediaConstants.CornerRadius.feed, style: .continuous).stroke(
@@ -617,7 +617,7 @@ private struct StabilizedLinkCompactContentView: View {
             .padding(10)
             .background(
                 RoundedRectangle(cornerRadius: MediaConstants.CornerRadius.feed, style: .continuous)
-                    .fill(Color(.systemGray6).opacity(0.5))
+                    .fill(AppTheme.raised)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: MediaConstants.CornerRadius.feed, style: .continuous).stroke(
@@ -683,7 +683,7 @@ private struct StabilizedLinkFallbackView: View {
             .padding(10)
             .background(
                 RoundedRectangle(cornerRadius: MediaConstants.CornerRadius.feed, style: .continuous)
-                    .fill(Color(.systemGray6).opacity(0.5))
+                    .fill(AppTheme.raised)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: MediaConstants.CornerRadius.feed, style: .continuous).stroke(
