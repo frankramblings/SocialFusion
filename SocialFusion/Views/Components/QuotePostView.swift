@@ -26,16 +26,8 @@ public struct QuotePostView: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 10)
         .background(backgroundStyle)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(borderOverlay)
-        .shadow(
-            color: colorScheme == .dark ? Color.white.opacity(0.03) : Color.black.opacity(0.02),
-            radius: 0.5, x: 0, y: 0
-        )
-        .shadow(
-            color: colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.05),
-            radius: 1, y: 1
-        )
         .contentShape(Rectangle())
         .onTapGesture {
             // Tap haptic matches the rest of the app's
@@ -205,11 +197,11 @@ public struct QuotePostView: View {
     }
 
     private var backgroundStyle: some View {
-        (colorScheme == .dark ? Color.white.opacity(0.07) : Color.black.opacity(0.03))
+        AppTheme.raised
     }
 
     private var borderOverlay: some View {
-        RoundedRectangle(cornerRadius: 10, style: .continuous)
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
             .stroke(
                 colorScheme == .dark ? Color.white.opacity(0.15) : Color.black.opacity(0.08),
                 lineWidth: 0.5)

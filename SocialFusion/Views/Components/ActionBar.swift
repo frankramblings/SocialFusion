@@ -322,7 +322,7 @@ struct ActionBarV2: View {
             .accessibilityLabel("Reply")
             .accessibilityValue(actionBarReplyValue(count: state.replyCount, isReplied: state.isReplied))
             .accessibilityHint("Opens the reply composer")
-            .frame(maxWidth: .infinity)
+            .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
             UnifiedRepostButton(
                 isReposted: state.isReposted,
@@ -334,7 +334,7 @@ struct ActionBarV2: View {
             .accessibilityValue(actionBarRepostValue(count: state.repostCount, isReposted: state.isReposted))
             .accessibilityHint(state.isReposted ? "Removes your repost" : "Reposts to your timeline")
             .accessibilityAddTraits(state.isReposted ? .isSelected : [])
-            .frame(maxWidth: .infinity)
+            .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
             UnifiedLikeButton(
                 isLiked: state.isLiked,
@@ -347,16 +347,18 @@ struct ActionBarV2: View {
             .accessibilityValue(actionBarLikeValue(count: state.likeCount, isLiked: state.isLiked))
             .accessibilityHint(state.isLiked ? "Removes your like" : "Likes this post")
             .accessibilityAddTraits(state.isLiked ? .isSelected : [])
-            .frame(maxWidth: .infinity)
+            .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
             quoteButton
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
+
+            Spacer(minLength: 0)
 
             PostShareButton(
                 post: post,
                 onTap: { onAction(.share) }
             )
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(width: 44, height: 44)
             .accessibilityLabel("Share")
             .accessibilityHint("Opens share options")
 
@@ -383,7 +385,7 @@ struct ActionBarV2: View {
                 menuButton(for: .report)
             } label: {
                 Image(systemName: "ellipsis")
-                    .font(.system(size: 18))
+                    .font(.system(size: 16))
                     .foregroundColor(.secondary)
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
@@ -400,11 +402,11 @@ struct ActionBarV2: View {
             .buttonStyle(PlainButtonStyle())
             .accessibilityLabel("More options")
             .accessibilityHint("Shows additional actions for this post")
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(width: 44, height: 44)
         }
         .opacity(isPending ? 0.7 : 1.0)
-        .padding(.vertical, 2)
-        .padding(.horizontal, 0)
+        .padding(.vertical, -4)
+        .padding(.horizontal, -12)
     }
 
     private func menuButton(for action: PostAction) -> some View {

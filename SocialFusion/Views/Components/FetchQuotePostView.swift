@@ -31,9 +31,8 @@ public struct QuotedPostView: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 12)
         .background(backgroundStyle)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(borderOverlay)
-        .shadow(color: shadowColor, radius: 1, x: 0, y: 1)
         .contentShape(Rectangle())
         .onTapGesture {
             HapticEngine.tap.trigger()
@@ -147,13 +146,11 @@ public struct QuotedPostView: View {
     }
 
     private var backgroundStyle: some View {
-        colorScheme == .dark
-            ? Color.white.opacity(0.08)
-            : Color.black.opacity(0.04)
+        AppTheme.raised
     }
 
     private var borderOverlay: some View {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
             .stroke(
                 colorScheme == .dark
                     ? Color.white.opacity(0.15)
@@ -837,9 +834,8 @@ struct LoadingQuoteView: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 12)
         .background(backgroundStyle)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(borderOverlay)
-        .shadow(color: shadowColor, radius: 1, x: 0, y: 1)
         .redacted(reason: .placeholder)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Loading quoted post")
@@ -848,13 +844,11 @@ struct LoadingQuoteView: View {
     private var platformColor: Color { platform.swiftUIColor }
 
     private var backgroundStyle: some View {
-        colorScheme == .dark
-            ? Color.white.opacity(0.08)
-            : Color.black.opacity(0.04)
+        AppTheme.raised
     }
 
     private var borderOverlay: some View {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
             .stroke(
                 colorScheme == .dark
                     ? Color.white.opacity(0.15)

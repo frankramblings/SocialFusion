@@ -112,7 +112,7 @@ struct UnifiedLikeButton: View {
   @State private var animateLike = false
   @State private var burstStart: Date? = nil
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 18
+  @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 16
 
   private var likeColor: Color {
     switch platform {
@@ -209,7 +209,7 @@ struct UnifiedRepostButton: View {
   @State private var errorShake = false
   @State private var rotationDegrees: Double = 0
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 18
+  @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 16
 
   var body: some View {
     Button {
@@ -275,7 +275,7 @@ struct UnifiedReplyButton: View {
   @State private var errorShake = false
   @State private var bounceForward = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 18
+  @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 16
 
   var body: some View {
     Button {
@@ -343,7 +343,7 @@ struct UnifiedQuoteButton: View {
 
   @State private var isPressed = false
   @State private var errorShake = false
-  @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 18
+  @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 16
 
   private var platformColor: Color { platform.swiftUIColor }
 
