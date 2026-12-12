@@ -914,6 +914,11 @@ struct ConsolidatedTimelineView: View {
         controller.refreshTimeline()
     }
 
+    /// Rows are hidden only while the first-load stagger is running.
+    private func rowHasAppeared(_ post: Post) -> Bool {
+        !isInitialLoad || reduceMotion || appearedPostIds.contains(post.stableId)
+    }
+
     @ViewBuilder
     private var timelineView: some View {
         if #available(iOS 17.0, *) {
@@ -934,13 +939,13 @@ struct ConsolidatedTimelineView: View {
                                         )
                                     }
                                 )
-                                .opacity(appearedPostIds.contains(post.stableId) ? 1 : (reduceMotion ? 1 : 0))
-                                .offset(y: appearedPostIds.contains(post.stableId) ? 0 : (reduceMotion ? 0 : 8))
+                                .opacity(rowHasAppeared(post) ? 1 : 0)
+                                .offset(y: rowHasAppeared(post) ? 0 : 8)
                                 .onAppear {
-                                    if reduceMotion || !isInitialLoad {
-                                        appearedPostIds.insert(post.stableId)
-                                        return
-                                    }
+                                    // Only the first-load stagger needs shared state. Writing
+                                    // to appearedPostIds for every row that scrolls in
+                                    // re-evaluated the whole timeline on each new row.
+                                    guard isInitialLoad, !reduceMotion else { return }
                                     let staggerIndex = min(index, 5)
                                     let delay = Double(staggerIndex) * 0.05
                                     _ = withAnimation(.easeOut(duration: 0.25).delay(delay)) {
@@ -1206,13 +1211,13 @@ struct ConsolidatedTimelineView: View {
                         ForEach(controller.posts, id: \.stableId) { post in
                             postCard(for: post)
                                 .id(scrollIdentifier(for: post))
-                                .opacity(appearedPostIds.contains(post.stableId) ? 1 : (reduceMotion ? 1 : 0))
-                                .offset(y: appearedPostIds.contains(post.stableId) ? 0 : (reduceMotion ? 0 : 8))
+                                .opacity(rowHasAppeared(post) ? 1 : 0)
+                                .offset(y: rowHasAppeared(post) ? 0 : 8)
                                 .onAppear {
-                                    if reduceMotion || !isInitialLoad {
-                                        appearedPostIds.insert(post.stableId)
-                                        return
-                                    }
+                                    // Only the first-load stagger needs shared state. Writing
+                                    // to appearedPostIds for every row that scrolls in
+                                    // re-evaluated the whole timeline on each new row.
+                                    guard isInitialLoad, !reduceMotion else { return }
                                     let index = controller.posts.firstIndex(where: { $0.stableId == post.stableId }) ?? 0
                                     let staggerIndex = min(index, 5)
                                     let delay = Double(staggerIndex) * 0.05
