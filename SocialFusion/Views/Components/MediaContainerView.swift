@@ -15,6 +15,8 @@ struct MediaContainerView: View {
   /// Stable aspect ratio computed ONCE at init time.
   /// Uses: snapshotAspectRatio > attachment.aspectRatio > URL inference > 3:2 default
   private let stableAspectRatio: CGFloat
+  /// True when the ratio is the 3:2 default; the image then fills the frame.
+  private let ratioIsGuess: Bool
 
   init(
     attachment: Post.Attachment,
@@ -31,11 +33,9 @@ struct MediaContainerView: View {
 
     // Compute stable aspect ratio ONCE at init time
     // Order: snapshot > attachment dimensions > URL inference > default
-    if let snapshot = aspectRatio, snapshot > 0 {
-      self.stableAspectRatio = snapshot
-    } else {
-      self.stableAspectRatio = attachment.stableAspectRatio
-    }
+    let layout = MediaLayoutMemo.shared.layout(for: attachment, snapshotRatio: aspectRatio)
+    self.stableAspectRatio = layout.ratio
+    self.ratioIsGuess = layout.isGuess
   }
 
   var body: some View {
@@ -54,6 +54,7 @@ struct MediaContainerView: View {
         heroID: "media-\(attachment.id)",
         mediaNamespace: mediaNamespace,
         stableAspectRatio: stableAspectRatio,  // Pass stable ratio to prevent internal layout changes
+        cropsToLayoutRatio: ratioIsGuess,
         onTap: onTap
       )
       .frame(width: width, height: reservedHeight)
@@ -65,6 +66,49 @@ struct MediaContainerView: View {
     .clipped()
     // DEBUG: Track layout shifts for media containers
     .trackLayoutShifts(id: "media-\(attachment.id)", componentType: "MediaContainer")
+  }
+}
+
+/// The aspect ratio each media item was first laid out with, kept until the
+/// app quits. Dimensions that arrive later (a size probe, a layout snapshot,
+/// the loaded image) must not resize a row that has already been placed:
+/// that moves every post below it. A guessed ratio is cropped to fill, and
+/// the dimension cache makes the next launch start from the real one.
+final class MediaLayoutMemo {
+  static let shared = MediaLayoutMemo()
+
+  struct Layout {
+    let ratio: CGFloat
+    let isGuess: Bool
+  }
+
+  private var layouts: [String: Layout] = [:]
+  private let lock = NSLock()
+
+  func layout(for attachment: Post.Attachment, snapshotRatio: CGFloat? = nil) -> Layout {
+    lock.lock()
+    defer { lock.unlock() }
+    if let known = layouts[attachment.url] { return known }
+
+    let layout: Layout
+    if let payload = attachment.aspectRatio, payload > 0 {
+      layout = Layout(ratio: CGFloat(payload), isGuess: false)
+    } else if let snapshot = snapshotRatio, snapshot > 0 {
+      layout = Layout(ratio: snapshot, isGuess: false)
+    } else if let cached = Self.cachedRatio(for: attachment.url), cached > 0 {
+      layout = Layout(ratio: cached, isGuess: false)
+    } else {
+      let fallback = attachment.stableAspectRatio
+      layout = Layout(
+        ratio: fallback, isGuess: fallback == Post.Attachment.defaultAspectRatio)
+    }
+    layouts[attachment.url] = layout
+    return layout
+  }
+
+  private static func cachedRatio(for url: String) -> CGFloat? {
+    guard Thread.isMainThread else { return nil }
+    return MainActor.assumeIsolated { MediaDimensionCache.shared.getAspectRatio(for: url) }
   }
 }
 

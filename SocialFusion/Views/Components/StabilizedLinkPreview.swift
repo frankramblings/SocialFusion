@@ -90,28 +90,24 @@ struct StabilizedLinkPreview: View {
                 passedDescription: description,
                 passedThumbnailURL: thumbnailURL
             )
-        } else if isLoading && retryCount == 0 {
-            // No server fields - show loading state while fetching LP metadata
-            StabilizedLinkLoadingView(height: idealHeight)
-        } else if let metadata = metadata {
-            // No server fields, but LP metadata available
-            if metadata.imageProvider != nil || metadata.iconProvider != nil
-                || metadata.title != nil
-            {
-                StabilizedLinkRichContentView(
-                    metadata: metadata,
-                    url: url,
-                    passedTitle: title,
-                    passedDescription: description,
-                    passedThumbnailURL: thumbnailURL
-                )
-            } else {
-                // LP metadata exists but has no rich content - show fallback
-                StabilizedLinkFallbackView(url: url)
-            }
-        } else {
-            // No server fields, no LP metadata - show generic fallback
+        } else if LinkPreviewLayoutMemo.isPlainAtLaunch(url) {
+            // Known from an earlier launch to have no preview: the small row,
+            // for the whole session, whatever the fetch does this time.
             StabilizedLinkFallbackView(url: url)
+        } else if isLoading && retryCount == 0 {
+            StabilizedLinkLoadingView(height: idealHeight)
+        } else {
+            // Loaded, failed or timed out: always the full card, the same
+            // size as the loading state. A row must never change height
+            // because a fetch finished; that moves every post below it, and
+            // the lazy stack replays the change each time the row is rebuilt.
+            StabilizedLinkRichContentView(
+                metadata: metadata,
+                url: url,
+                passedTitle: title,
+                passedDescription: description,
+                passedThumbnailURL: thumbnailURL
+            )
         }
     }
 
@@ -169,6 +165,7 @@ struct StabilizedLinkPreview: View {
                     }
                     self.isLoading = false
                     self.loadingFailed = true
+                    LinkPreviewLayoutMemo.record(self.url, hasPreview: false)
 
                     // DEBUG: Log errors with decision outcome (throttled to slow/fallback only)
                     #if DEBUG
@@ -185,6 +182,10 @@ struct StabilizedLinkPreview: View {
                     self.metadata = metadata
                     self.isLoading = false
                     self.loadingFailed = false
+                    LinkPreviewLayoutMemo.record(
+                        self.url,
+                        hasPreview: metadata.imageProvider != nil || metadata.iconProvider != nil
+                            || metadata.title != nil)
 
                     // DEBUG: Log slow fetches only (> 3s threshold)
                     #if DEBUG
@@ -196,6 +197,7 @@ struct StabilizedLinkPreview: View {
                     // No metadata and no error - show fallback
                     self.isLoading = false
                     self.loadingFailed = true
+                    LinkPreviewLayoutMemo.record(self.url, hasPreview: false)
 
                     // DEBUG: Log empty response with decision outcome
                     #if DEBUG
@@ -213,6 +215,41 @@ struct StabilizedLinkPreview: View {
             && (nsError.code == NSURLErrorTimedOut
                 || nsError.code == NSURLErrorNetworkConnectionLost
                 || nsError.code == NSURLErrorNotConnectedToInternet)
+    }
+}
+
+// MARK: - Layout memo
+
+/// Remembers links whose preview fetch came back empty, so the next launch can
+/// give them the small row from the first frame. The set is read once at
+/// launch and never changes while the app runs: a link's card style is fixed
+/// for the session, which is what keeps timeline rows from changing height.
+enum LinkPreviewLayoutMemo {
+    private static let key = "linkPreview.plainLinks.v1"
+    private static let limit = 400
+    private static let lock = NSLock()
+    private static let plainAtLaunch: Set<String> = Set(
+        UserDefaults.standard.stringArray(forKey: key) ?? [])
+    private static var stored: [String] = UserDefaults.standard.stringArray(forKey: key) ?? []
+
+    static func isPlainAtLaunch(_ url: URL) -> Bool {
+        plainAtLaunch.contains(url.absoluteString)
+    }
+
+    static func record(_ url: URL, hasPreview: Bool) {
+        let value = url.absoluteString
+        lock.lock()
+        defer { lock.unlock() }
+        let known = stored.contains(value)
+        if hasPreview {
+            guard known else { return }
+            stored.removeAll { $0 == value }
+        } else {
+            guard !known else { return }
+            stored.append(value)
+            if stored.count > limit { stored.removeFirst(stored.count - limit) }
+        }
+        UserDefaults.standard.set(stored, forKey: key)
     }
 }
 

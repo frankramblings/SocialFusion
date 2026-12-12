@@ -286,6 +286,8 @@ private struct SingleImageView: View {
 
     // Capture stable URL at init time
     private let stableURL: URL?
+    /// Ratio this attachment was first laid out with; fixed for the session.
+    private let mediaLayout: MediaLayoutMemo.Layout
 
     private var heroID: String {
         "media-\(attachment.id)"
@@ -312,6 +314,7 @@ private struct SingleImageView: View {
         self.onTap = onTap
         self.onAltTap = onAltTap
         self.stableURL = URL(string: attachment.url)
+        self.mediaLayout = MediaLayoutMemo.shared.layout(for: attachment)
     }
 
     var body: some View {
@@ -342,7 +345,8 @@ private struct SingleImageView: View {
                     cornerRadius: MediaConstants.CornerRadius.feed,
                     heroID: heroID,
                     mediaNamespace: mediaNamespace,
-                    stableAspectRatio: attachment.stableAspectRatio,  // Prevents layout shift
+                    stableAspectRatio: mediaLayout.ratio,  // Prevents layout shift
+                    cropsToLayoutRatio: mediaLayout.isGuess,
                     onTap: onTap
                 )
                 .background(

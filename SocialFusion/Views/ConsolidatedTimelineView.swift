@@ -925,6 +925,7 @@ struct ConsolidatedTimelineView: View {
                     LazyVStack(spacing: 0) {
                         ForEach(Array(controller.posts.enumerated()), id: \.element.stableId) { index, post in
                             postCard(for: post)
+                                .logTimelineRowHeight(id: post.stableId)
                                 .id(scrollIdentifier(for: post))
                                 .background(
                                     GeometryReader { geom in

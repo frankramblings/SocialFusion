@@ -651,7 +651,10 @@ class UnifiedTimelineController: ObservableObject {
 #if DEBUG
     func debugSeedTimeline() {
         guard UITestHooks.isEnabled else { return }
-        let posts = Self.makeTestPosts(count: 8, platform: .mastodon)
+        let shiftRun = ProcessInfo.processInfo.arguments.contains("UI_TESTING_SHIFT")
+        let posts = shiftRun
+            ? Self.makeLayoutShiftPosts(count: 30)
+            : Self.makeTestPosts(count: 8, platform: .mastodon)
         Task { @MainActor in
             serviceManager.debugSeedUnifiedTimeline(posts)
         }
@@ -665,6 +668,44 @@ class UnifiedTimelineController: ObservableObject {
     func debugTriggerForegroundPrefetch() {
         guard UITestHooks.isEnabled else { return }
         Task { await refreshCoordinator.debugForcePrefetch(trigger: .foreground) }
+    }
+
+    /// Posts whose height can only be known after a network round trip: links
+    /// with no server card (one host resolves, one does not) and images with
+    /// no dimensions in the payload. Used to prove rows hold their height.
+    private static func makeLayoutShiftPosts(count: Int) -> [Post] {
+        let now = Date()
+        let run = UUID().uuidString.prefix(8)
+        return (0..<count).map { index in
+            let id = "ui-shift-\(run)-\(index)"
+            var content = "Plain text row, nothing to load. (Shift Row \(index))"
+            var attachments: [Post.Attachment] = []
+            switch index % 5 {
+            case 1:
+                let link = index % 2 == 0
+                    ? "https://sf-layout-shift-\(run)-\(index).invalid/story"
+                    : "https://www.wikipedia.org/?sf=\(run)\(index)"
+                content = "Link with no server card. (Shift Row \(index)) \(link)"
+            case 3:
+                let size = index % 2 == 0 ? "500/1000" : "1200/500"
+                attachments = [.init(url: "https://picsum.photos/id/\(100 + index)/\(size)?sf=\(run)", type: .image, altText: nil)]
+                content = "Image with no dimensions. (Shift Row \(index))"
+            default:
+                break
+            }
+            return Post(
+                id: id,
+                content: content,
+                authorName: "Shift Fixture \(index)",
+                authorUsername: "shift\(index).bsky.social",
+                authorProfilePictureURL: "",
+                createdAt: now.addingTimeInterval(-Double(index) * 300),
+                platform: .bluesky,
+                originalURL: "https://example.com/\(id)",
+                attachments: attachments,
+                platformSpecificId: id
+            )
+        }
     }
 
     private static func makeTestPosts(count: Int, platform: SocialPlatform) -> [Post] {

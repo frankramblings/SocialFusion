@@ -175,3 +175,51 @@ extension View {
         #endif
     }
 }
+
+// MARK: - Timeline row height log (UI tests only)
+
+/// Records every height a timeline row has had since launch, surviving the
+/// row leaving and re-entering the lazy stack, and logs each change. A row
+/// that changes height while it sits above the viewport is what makes posts
+/// move on their own; the layout-shift UI test reads these lines back.
+@MainActor
+enum TimelineRowHeightLog {
+    private static var heights: [String: CGFloat] = [:]
+    private static let logger = Logger(subsystem: "SocialFusion", category: "RowShift")
+
+    static func record(id: String, height: CGFloat, top: CGFloat) {
+        #if DEBUG
+        guard UITestHooks.isEnabled, height > 0 else { return }
+        if let previous = heights[id], abs(previous - height) > 1 {
+            // A row whose top edge is above the viewport pushes what is on screen.
+            let place = top < 0 ? "ABOVE-VIEWPORT" : "on-or-below"
+            logger.warning("[ROW SHIFT] \(id.suffix(12), privacy: .public) \(previous, format: .fixed(precision: 1)) -> \(height, format: .fixed(precision: 1)) \(place, privacy: .public)")
+        }
+        heights[id] = height
+        #endif
+    }
+}
+
+extension View {
+    /// Logs height changes of a timeline row. No-op outside DEBUG UI-test runs.
+    @ViewBuilder
+    func logTimelineRowHeight(id: String) -> some View {
+        #if DEBUG
+        if UITestHooks.isEnabled {
+            background(
+                GeometryReader { geometry in
+                    Color.clear.onChange(of: geometry.size.height, initial: true) { _, height in
+                        TimelineRowHeightLog.record(
+                            id: id, height: height,
+                            top: geometry.frame(in: .named("timelineScroll")).minY)
+                    }
+                }
+            )
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+}

@@ -59,6 +59,11 @@ struct SmartMediaView: View {
         return visibilityRatio >= 0.3
     }
 
+    /// Set when the layout ratio is a guess: the image is cropped to the
+    /// reserved frame instead of letterboxed inside it.
+    private let cropsToLayoutRatio: Bool
+    private var fillsFrame: Bool { contentMode == .fill || cropsToLayoutRatio }
+
     enum LoadingState {
         case loading
         case loaded
@@ -80,8 +85,10 @@ struct SmartMediaView: View {
         mediaNamespace: Namespace.ID? = nil,
         allMedia: [Post.Attachment]? = nil,
         stableAspectRatio: CGFloat? = nil,  // For zero layout shift - fixes container height
+        cropsToLayoutRatio: Bool = false,
         onTap: (() -> Void)? = nil
     ) {
+        self.cropsToLayoutRatio = cropsToLayoutRatio
         self.attachment = attachment
         self.contentMode = contentMode
         self.maxWidth = maxWidth
@@ -238,7 +245,7 @@ struct SmartMediaView: View {
                 ) { image in
                     image
                         .resizable()
-                        .aspectRatio(contentMode: contentMode == .fill ? .fill : .fit)
+                        .aspectRatio(contentMode: fillsFrame ? .fill : .fit)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .clipped()
                         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
@@ -253,7 +260,7 @@ struct SmartMediaView: View {
                     CachedAsyncImage(url: thumbnailURL, priority: .high) { thumbnailImage in
                         thumbnailImage
                             .resizable()
-                            .aspectRatio(contentMode: contentMode == .fill ? .fill : .fit)
+                            .aspectRatio(contentMode: fillsFrame ? .fill : .fit)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .clipped()
                             .clipShape(
@@ -309,7 +316,7 @@ struct SmartMediaView: View {
                 ) { image in
                     image
                         .resizable()
-                        .aspectRatio(contentMode: contentMode == .fill ? .fill : .fit)
+                        .aspectRatio(contentMode: fillsFrame ? .fill : .fit)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .clipped()
                         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
