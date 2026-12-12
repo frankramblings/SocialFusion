@@ -71,7 +71,7 @@ struct OnboardingView: View {
             }
 
             VStack(spacing: 20) {
-                if currentPage == pages.count - 1 {
+                if isOnLastPage {
                     Button {
                         HapticEngine.tap.trigger()
                         showingAddAccount = true
@@ -114,7 +114,10 @@ struct OnboardingView: View {
                     .buttonStyle(PressableButtonStyle())
                     .padding(.horizontal, 40)
                     .accessibilityLabel("Next")
-                    .accessibilityValue("Page \(currentPage + 1) of \(pages.count)")
+                    .accessibilityValue("Page \(currentPage + 1) of \(totalPageCount)")
+                    .opacity(isOnEchoPolicyPage ? 0 : 1)
+                    .allowsHitTesting(!isOnEchoPolicyPage)
+                    .accessibilityHidden(isOnEchoPolicyPage)
                     .accessibilityHint("Advances to the next onboarding page")
                 }
 
@@ -126,11 +129,11 @@ struct OnboardingView: View {
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                 }
-                .opacity(currentPage == pages.count - 1 ? 0 : 1)
+                .opacity(isOnLastPage ? 0 : 1)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: currentPage)
                 // When visually invisible, hide from VoiceOver too — otherwise
                 // a swipe over an opacity-zero button still focuses it.
-                .accessibilityHidden(currentPage == pages.count - 1)
+                .accessibilityHidden(isOnLastPage)
                 .accessibilityHint("Skips the rest of onboarding")
             }
         }
@@ -293,6 +296,8 @@ struct OnboardingPageView: View {
                 Text(page.title)
                     .font(.system(.largeTitle, design: .default).weight(.bold))
                     .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 24)
                     .opacity(titleAppeared ? 1 : 0)
                     .offset(y: titleAppeared ? 0 : 12)
 
