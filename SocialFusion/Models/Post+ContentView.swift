@@ -1,3 +1,5 @@
+import NaturalLanguage
+import Translation
 import Foundation
 import SwiftUI
 import UIKit  // Required for NSAttributedString
@@ -131,6 +133,20 @@ extension Post {
         font: Font = .body,
         onQuotePostTap: ((Post) -> Void)? = nil,
         allowTruncation: Bool = true
+    ) -> some View {
+        TranslatablePostContent(
+            postID: id,
+            plainText: platform == .mastodon ? HTMLString(raw: content).plainText : content,
+            original: contentBody(
+                lineLimit: lineLimit, showLinkPreview: showLinkPreview, font: font,
+                onQuotePostTap: onQuotePostTap, allowTruncation: allowTruncation)
+        )
+    }
+
+    @ViewBuilder
+    fileprivate func contentBody(
+        lineLimit: Int?, showLinkPreview: Bool, font: Font,
+        onQuotePostTap: ((Post) -> Void)?, allowTruncation: Bool
     ) -> some View {
         ExpandableTextView(
             content: content,
@@ -1292,5 +1308,217 @@ struct ExpandableTextView: View {
                 post.regularLinkPreviewsOnly
             }
         }
+    }
+}
+
+// MARK: - Translation
+
+// MARK: - Detection + cache
+
+/// On-device language detection and a small in-memory cache of finished translations.
+@MainActor
+final class PostTranslationStore {
+    static let shared = PostTranslationStore()
+
+    private var translations: [String: String] = [:]
+    private var detected: [String: String?] = [:]
+
+    func translation(for postID: String) -> String? { translations[postID] }
+    func save(_ text: String, for postID: String) { translations[postID] = text }
+
+    static var targetLanguage: Locale.Language {
+        if let first = Locale.preferredLanguages.first {
+            return Locale.Language(identifier: first)
+        }
+        return Locale.current.language
+    }
+
+    /// Returns a language code if we're confident the text is in a language the user doesn't read.
+    func foreignLanguage(for postID: String, text: String) -> String? {
+        if let cached = detected[postID] { return cached }
+        let result = Self.detectForeign(text)
+        detected[postID] = .some(result)
+        return result
+    }
+
+    nonisolated static func cleaned(_ text: String) -> String {
+        var s = text
+        let patterns = ["https?://\\S+", "@[\\w.@-]+", "#\\w+", ":[a-zA-Z0-9_]+:"]
+        for p in patterns {
+            s = s.replacingOccurrences(of: p, with: " ", options: .regularExpression)
+        }
+        return s.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    nonisolated static func readerLanguages() -> Set<String> {
+        var codes = Set(Locale.preferredLanguages.compactMap { Locale.Language(identifier: $0).languageCode?.identifier })
+        if let current = Locale.current.language.languageCode?.identifier { codes.insert(current) }
+        return codes
+    }
+
+    nonisolated static func detectForeign(_ text: String) -> String? {
+        let body = cleaned(text)
+        guard body.count >= 12 else { return nil }
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(body)
+        guard let dominant = recognizer.dominantLanguage, dominant != .undetermined else { return nil }
+        let confidence = recognizer.languageHypotheses(withMaximum: 1)[dominant] ?? 0
+        guard confidence >= 0.6 else { return nil }
+        let code = Locale.Language(identifier: dominant.rawValue).languageCode?.identifier ?? dominant.rawValue
+        return readerLanguages().contains(code) ? nil : dominant.rawValue
+    }
+}
+
+// MARK: - View
+
+/// Wraps a post's rendered body. Shows "Translate" under foreign-language text and swaps in the translation in place.
+struct TranslatablePostContent<Original: View>: View {
+    let postID: String
+    let plainText: String
+    let original: Original
+
+    @State private var phase: TranslationBridgeState = .idle
+    @State private var showingOriginal = false
+    @State private var foreign: String?
+    @State private var showSystemSheet = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if case .done(let text) = phase, !showingOriginal {
+                Text(text)
+                    .font(.body)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+            } else {
+                original
+            }
+
+            if foreign != nil || phase != .idle {
+                controls
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: phase)
+        .animation(.easeInOut(duration: 0.2), value: showingOriginal)
+        .task(id: postID) {
+            let store = PostTranslationStore.shared
+            foreign = store.foreignLanguage(for: postID, text: plainText)
+            if let cached = store.translation(for: postID) {
+                phase = .done(cached)
+            }
+        }
+        .modifier(
+            SystemTranslationBridge(
+                text: plainText.trimmingCharacters(in: .whitespacesAndNewlines),
+                source: foreign,
+                phase: $phase,
+                showSystemSheet: $showSystemSheet
+            )
+        )
+        .onChange(of: phase) { _, new in
+            if case .done(let t) = new {
+                PostTranslationStore.shared.save(t, for: postID)
+                showingOriginal = false
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var controls: some View {
+        HStack(spacing: 6) {
+            switch phase {
+            case .idle, .failed:
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    phase = .requested
+                } label: {
+                    Label(phase == .failed ? "Couldn't translate. Try again" : "Translate", systemImage: "translate")
+                        .font(.subheadline.weight(.medium))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.accentColor)
+            case .requested:
+                ProgressView().controlSize(.small)
+                Text("Translating…").font(.subheadline).foregroundStyle(.secondary)
+            case .done:
+                Image(systemName: "translate").font(.caption).foregroundStyle(.secondary)
+                Text(showingOriginal ? "Original" : "Translated from \(languageName)")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                Button(showingOriginal ? "Show translation" : "Show original") {
+                    showingOriginal.toggle()
+                }
+                .buttonStyle(.plain)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Color.accentColor)
+            }
+        }
+        .padding(.top, 2)
+    }
+
+    private var languageName: String {
+        guard let foreign else { return "another language" }
+        return Locale.current.localizedString(forLanguageCode: foreign) ?? foreign
+    }
+}
+
+enum TranslationBridgeState: Equatable {
+    case idle
+    case requested
+    case done(String)
+    case failed
+}
+
+/// iOS 18+: on-device Apple Translation, result returned as a string for in-place display.
+/// iOS 17.4+: falls back to Apple's system translation sheet.
+private struct SystemTranslationBridge: ViewModifier {
+    let text: String
+    let source: String?
+    @Binding var phase: TranslationBridgeState
+    @Binding var showSystemSheet: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.modifier(ModernBridge(text: text, source: source, phase: $phase))
+        } else if #available(iOS 17.4, *) {
+            content
+                .onChange(of: phase) { _, new in
+                    if new == .requested {
+                        showSystemSheet = true
+                        phase = .idle
+                    }
+                }
+                .translationPresentation(isPresented: $showSystemSheet, text: text)
+        } else {
+            content
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct ModernBridge: ViewModifier {
+    let text: String
+    let source: String?
+    @Binding var phase: TranslationBridgeState
+    @State private var configuration: TranslationSession.Configuration?
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: phase) { _, new in
+                guard new == .requested else { return }
+                let src = source.map { Locale.Language(identifier: $0) }
+                let target = PostTranslationStore.targetLanguage
+                if configuration == nil {
+                    configuration = TranslationSession.Configuration(source: src, target: target)
+                } else {
+                    configuration?.invalidate()
+                }
+            }
+            .translationTask(configuration) { session in
+                do {
+                    let response = try await session.translate(text)
+                    await MainActor.run { phase = .done(response.targetText) }
+                } catch {
+                    await MainActor.run { phase = .failed }
+                }
+            }
     }
 }
