@@ -128,9 +128,11 @@ public struct MastodonReblog: Codable {
     public let tags: [MastodonPost.MastodonTag]?
     public let emojis: [MastodonEmoji]?  // Custom emoji used in reblogged post content
     public let poll: MastodonPoll?
+    public let card: MastodonCard?  // Link preview card of the boosted post
+    public let quote: MastodonQuote?  // Native quote on the boosted post
 
     enum CodingKeys: String, CodingKey {
-        case id, uri, url, content, account, mentions, tags, emojis, poll
+        case id, uri, url, content, account, mentions, tags, emojis, poll, card, quote
         case createdAt = "created_at"
         case mediaAttachments = "media_attachments"
     }

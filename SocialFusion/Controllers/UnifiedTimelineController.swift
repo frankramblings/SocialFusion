@@ -653,7 +653,7 @@ class UnifiedTimelineController: ObservableObject {
         guard UITestHooks.isEnabled else { return }
         let shiftRun = ProcessInfo.processInfo.arguments.contains("UI_TESTING_SHIFT")
         let posts = shiftRun
-            ? Self.makeLayoutShiftPosts(count: 30)
+            ? Self.makeLayoutShiftPosts(count: 40)
             : Self.makeTestPosts(count: 8, platform: .mastodon)
         Task { @MainActor in
             serviceManager.debugSeedUnifiedTimeline(posts)
@@ -680,16 +680,31 @@ class UnifiedTimelineController: ObservableObject {
             let id = "ui-shift-\(run)-\(index)"
             var content = "Plain text row, nothing to load. (Shift Row \(index))"
             var attachments: [Post.Attachment] = []
+            var cardURL: URL?
+            var cardTitle: String?
+            var cardDescription: String?
+            var cardImage: URL?
             switch index % 5 {
             case 1:
                 let link = index % 2 == 0
                     ? "https://sf-layout-shift-\(run)-\(index).invalid/story"
                     : "https://www.wikipedia.org/?sf=\(run)\(index)"
                 content = "Link with no server card. (Shift Row \(index)) \(link)"
+            case 2:
+                content = "Server card with an image. (Shift Row \(index))"
+                cardURL = URL(string: "https://example.com/story-\(run)-\(index)")
+                cardTitle = "A card title that is long enough to wrap onto a second line \(index)"
+                cardDescription = "The description the server sent with the card, also long enough to wrap."
+                cardImage = URL(string: "https://picsum.photos/id/\(200 + index)/1200/630?sf=\(run)")
             case 3:
                 let size = index % 2 == 0 ? "500/1000" : "1200/500"
                 attachments = [.init(url: "https://picsum.photos/id/\(100 + index)/\(size)?sf=\(run)", type: .image, altText: nil)]
                 content = "Image with no dimensions. (Shift Row \(index))"
+            case 4:
+                content = "Server card with no image. (Shift Row \(index))"
+                cardURL = URL(string: "https://example.com/plain-\(run)-\(index)")
+                cardTitle = "Short title \(index)"
+                cardDescription = index % 2 == 0 ? "One line of description." : nil
             default:
                 break
             }
@@ -703,7 +718,11 @@ class UnifiedTimelineController: ObservableObject {
                 platform: .bluesky,
                 originalURL: "https://example.com/\(id)",
                 attachments: attachments,
-                platformSpecificId: id
+                platformSpecificId: id,
+                primaryLinkURL: cardURL,
+                primaryLinkTitle: cardTitle,
+                primaryLinkDescription: cardDescription,
+                primaryLinkThumbnailURL: cardImage
             )
         }
     }

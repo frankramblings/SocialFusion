@@ -2670,6 +2670,22 @@ public final class MastodonService: @unchecked Sendable {
         )
     }
 
+    /// The quoted status the server sent inline, as a Post. Drawing the quote
+    /// from this means it is laid out with its row, not fetched afterwards.
+    private func quotedPost(from quote: MastodonQuote?, account: SocialAccount?) -> Post? {
+        guard let quoted = quote?.quotedStatus else { return nil }
+        return convertMastodonStatusToPost(quoted, account: account)
+    }
+
+    /// Servers prepend a "RE: <link>" paragraph for clients that cannot show
+    /// quotes. Drop it when the quote itself is being shown.
+    private func contentHidingInlineQuote(_ content: String, quote: MastodonQuote?) -> String {
+        guard quote?.quotedStatus != nil, content.contains("quote-inline") else { return content }
+        return content.replacingOccurrences(
+            of: "<p class=\"quote-inline\">.*?</p>", with: "",
+            options: [.regularExpression, .caseInsensitive])
+    }
+
     public func convertMastodonStatusToPost(
         _ status: MastodonStatus, account: SocialAccount? = nil
     ) -> Post {
@@ -2839,7 +2855,7 @@ public final class MastodonService: @unchecked Sendable {
             
             var originalPost = Post(
                 id: reblog.id ?? "",
-                content: reblog.content ?? "",
+                content: contentHidingInlineQuote(reblog.content ?? "", quote: reblog.quote),
                 authorName: authorDisplayName,
                 authorUsername: reblog.account?.acct ?? "",
                 authorId: reblog.account?.id ?? "",
@@ -2856,12 +2872,13 @@ public final class MastodonService: @unchecked Sendable {
                 repostCount: 0,
                 replyCount: 0,
                 platformSpecificId: reblog.id ?? "",
+                quotedPost: quotedPost(from: reblog.quote, account: account),
                 poll: reblogPoll,
                 cid: nil,
-                primaryLinkURL: nil,
-                primaryLinkTitle: nil,
-                primaryLinkDescription: nil,
-                primaryLinkThumbnailURL: nil,
+                primaryLinkURL: reblog.card.flatMap { URL(string: $0.url) },
+                primaryLinkTitle: reblog.card?.title,
+                primaryLinkDescription: reblog.card?.description,
+                primaryLinkThumbnailURL: reblog.card?.image.flatMap { URL(string: $0) },
                 blueskyLikeRecordURI: nil,  // Mastodon doesn't use Bluesky record URIs
                 blueskyRepostRecordURI: nil,
                 customEmojiMap: extractEmojiMap(from: reblog),
@@ -3140,7 +3157,7 @@ public final class MastodonService: @unchecked Sendable {
 
         let post = Post(
             id: status.id,
-            content: status.content,
+            content: contentHidingInlineQuote(status.content, quote: status.quote),
             authorName: authorDisplayName,
             authorUsername: status.account.acct,
             authorId: status.account.id,
@@ -3159,6 +3176,7 @@ public final class MastodonService: @unchecked Sendable {
             parent: parentPost,
             inReplyToID: status.inReplyToId,
             inReplyToUsername: replyToUsername,
+            quotedPost: quotedPost(from: status.quote, account: account),
             poll: convertPoll(status.poll),
             cid: nil,
             primaryLinkURL: cardURL,
