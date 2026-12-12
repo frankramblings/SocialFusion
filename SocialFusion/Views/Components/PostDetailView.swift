@@ -32,6 +32,7 @@ private struct SelectedAndBelowHeightKey: PreferenceKey {
 
 /// Post detail view with Ivory-inspired visual hierarchy
 struct PostDetailView: View {
+    @ObservedObject private var threadTranslation = ThreadTranslationCoordinator.shared
     @ObservedObject var viewModel: PostViewModel
     let focusReplyComposer: Bool
     @EnvironmentObject var serviceManager: SocialServiceManager
@@ -238,6 +239,7 @@ struct PostDetailView: View {
                 ShareAsImageSheet(viewModel: viewModel)
             }
         }
+        .onDisappear { threadTranslation.active = false }
         .onAppear {
             if focusReplyComposer && !isQuickReplyActive {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
@@ -728,6 +730,14 @@ struct PostDetailView: View {
 
     @ViewBuilder
     private var postMenuItems: some View {
+        Button(action: { threadTranslation.active.toggle() }) {
+            Label(
+                threadTranslation.active ? "Stop Translating Thread" : "Translate Thread",
+                systemImage: "translate")
+        }
+
+        Divider()
+
         Button(action: { handleAction(.openInBrowser) }) {
             Label("Open in Browser", systemImage: "safari")
         }

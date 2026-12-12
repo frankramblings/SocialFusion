@@ -137,6 +137,7 @@ extension Post {
         TranslatablePostContent(
             postID: id,
             plainText: platform == .mastodon ? HTMLString(raw: content).plainText : content,
+            linkify: { self.createTextWithLinks(from: $0) },
             original: contentBody(
                 lineLimit: lineLimit, showLinkPreview: showLinkPreview, font: font,
                 onQuotePostTap: onQuotePostTap, allowTruncation: allowTruncation)
@@ -1361,7 +1362,10 @@ final class PostTranslationStore {
 struct TranslatablePostContent<Original: View>: View {
     let postID: String
     let plainText: String
+    let linkify: (String) -> AttributedString
     let original: Original
+
+    @ObservedObject private var thread = ThreadTranslationCoordinator.shared
 
     @State private var phase: TranslationBridgeState = .idle
     @State private var showingOriginal = false
@@ -1371,10 +1375,8 @@ struct TranslatablePostContent<Original: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if case .done(let text) = phase, !showingOriginal {
-                Text(text)
-                    .font(.body)
+                Text(linkify(text))
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .textSelection(.enabled)
             } else {
                 original
             }
@@ -1390,7 +1392,12 @@ struct TranslatablePostContent<Original: View>: View {
             foreign = store.foreignLanguage(for: postID, text: plainText)
             if let cached = store.translation(for: postID) {
                 phase = .done(cached)
+            } else if thread.active, foreign != nil, phase == .idle {
+                phase = .requested
             }
+        }
+        .onChange(of: thread.active) { _, active in
+            if active, foreign != nil, phase == .idle { phase = .requested }
         }
         .modifier(
             SystemTranslationBridge(
@@ -1444,6 +1451,13 @@ struct TranslatablePostContent<Original: View>: View {
         guard let foreign else { return "another language" }
         return Locale.current.localizedString(forLanguageCode: foreign) ?? foreign
     }
+}
+
+/// "Translate thread" switch. While on, every foreign-language post in the open conversation translates as it appears.
+@MainActor
+final class ThreadTranslationCoordinator: ObservableObject {
+    static let shared = ThreadTranslationCoordinator()
+    @Published var active = false
 }
 
 enum TranslationBridgeState: Equatable {
