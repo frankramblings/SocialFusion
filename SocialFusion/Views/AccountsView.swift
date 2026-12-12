@@ -489,7 +489,6 @@ struct AccountsView: View {
                     .background(
                         Capsule(style: .continuous)
                             .fill(Color.accentColor.gradient)
-                            .shadow(color: Color.accentColor.opacity(0.28), radius: 6, x: 0, y: 2)
                     )
                 }
                 .buttonStyle(ReauthButtonPressStyle())

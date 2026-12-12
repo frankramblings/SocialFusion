@@ -380,7 +380,6 @@ struct PostDetailView: View {
 
                 Divider()
             }
-            .shadow(color: Color.primary.opacity(0.06), radius: 4, y: 2)
 
             // 4. Replies header
             if !replyPosts.isEmpty {
@@ -1191,7 +1190,7 @@ struct SelectedPostView: View {
 
                     Text("@\(post.authorUsername)")
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(post.platform.swiftUIColor)
                         .lineLimit(1)
                 }
                 .padding(.top, 4)
@@ -1227,7 +1226,7 @@ struct SelectedPostView: View {
                     .frame(maxWidth: .infinity)
                     // Apply clipShape but UnifiedMediaGridView/SmartMediaView handle aspect ratio properly
                     // This prevents overflow while allowing GIFs to display at their natural aspect ratio
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: MediaConstants.CornerRadius.feed, style: .continuous))
                 }
 
                 // Poll section
@@ -1254,14 +1253,6 @@ struct SelectedPostView: View {
             .padding(.bottom, 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(
-            HStack {
-                Rectangle()
-                    .fill(platformColor.opacity(0.3))
-                    .frame(width: 3)
-                Spacer()
-            }
-        )
         .clipped()
     }
 }
@@ -1360,16 +1351,15 @@ struct PostRow: View {
 
                         Text("@\(post.authorUsername)")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(post.platform.swiftUIColor)
                             .lineLimit(1)
                     }
 
                     Spacer()
 
                     Text(post.createdAt.timeAgoDisplay())
-                        .font(.caption)
+                        .font(.caption.monospacedDigit())
                         .foregroundColor(.secondary)
-                        .opacity(0.7)
                 }
 
                 post.contentView(
@@ -1387,7 +1377,7 @@ struct PostRow: View {
                         maxHeight: 300
                     )
                     .frame(maxWidth: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: MediaConstants.CornerRadius.feed, style: .continuous))
                 }
 
                 // Poll section

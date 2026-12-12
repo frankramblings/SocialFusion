@@ -128,3 +128,42 @@ extension Color {
         )
     }
 }
+
+/// Shared empty-state artwork: an SF Symbol on a soft accent halo.
+struct EmptyStateHalo: View {
+    let systemImage: String
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [Color.accentColor.opacity(0.16), Color.accentColor.opacity(0.0)],
+                        center: .center,
+                        startRadius: 4,
+                        endRadius: 70
+                    )
+                )
+                .frame(width: 140, height: 140)
+
+            Image(systemName: systemImage)
+                .font(.system(size: 44, weight: .light))
+                .foregroundStyle(Color.accentColor.gradient)
+                .symbolRenderingMode(.hierarchical)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Flat filled capsule for empty-state primary actions (no glow).
+struct FlatCapsuleButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(.white)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 11)
+            .background(Capsule(style: .continuous).fill(Color.accentColor))
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}

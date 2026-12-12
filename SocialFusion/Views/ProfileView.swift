@@ -631,7 +631,6 @@ struct ProfileView: View {
         .background(
           Capsule(style: .continuous)
             .fill(Color.accentColor.gradient)
-            .shadow(color: Color.accentColor.opacity(0.32), radius: 10, x: 0, y: 4)
         )
       }
       .buttonStyle(.plain)

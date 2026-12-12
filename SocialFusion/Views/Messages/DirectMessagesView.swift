@@ -64,6 +64,7 @@ struct DirectMessagesView: View {
         #endif
       }
     }
+    .background(AppTheme.surface)
     .navigationTitle("Messages")
     .navigationBarTitleDisplayMode(.large)
     .sheet(isPresented: $viewModel.showNewConversation) {
@@ -165,7 +166,6 @@ struct DirectMessagesView: View {
         .background(
           Capsule()
             .fill(Color.accentColor.gradient)
-            .shadow(color: Color.accentColor.opacity(0.32), radius: 10, x: 0, y: 4)
         )
       }
       .buttonStyle(MessagesPressStyle())

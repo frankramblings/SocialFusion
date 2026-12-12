@@ -534,7 +534,6 @@ struct ProfileHeaderView: View {
         .background(
           Capsule()
             .fill(Color.accentColor.gradient)
-            .shadow(color: Color.accentColor.opacity(0.32), radius: 8, x: 0, y: 3)
         )
     }
     .buttonStyle(ProfileActionPressStyle())

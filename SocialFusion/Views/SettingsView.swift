@@ -384,6 +384,8 @@ struct SettingsView: View {
                     .accessibilityHint("Opens a confirmation to sign out of every connected account")
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(AppTheme.surface)
             .navigationTitle("Settings")
             .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)

@@ -1111,7 +1111,12 @@ struct ComposeView: View {
 
     @ViewBuilder
     private var accountSelectorBar: some View {
-        if !selectedPlatforms.isEmpty {
+        // The limit chips below already name each account, so this row only
+        // earns its space when there is an actual choice to make.
+        if selectedPlatforms.contains(where: { platform in
+            let options = accounts(for: platform)
+            return options.count > 1 || (!options.isEmpty && selectedAccount(for: platform) == nil)
+        }) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(

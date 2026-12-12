@@ -267,7 +267,6 @@ struct EnhancedEmptyStateView: View {
                         .background(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .fill(state.color.gradient)
-                                .shadow(color: state.color.opacity(0.28), radius: 12, x: 0, y: 4)
                         )
                     }
                     .buttonStyle(EmptyStatePressStyle())

@@ -234,7 +234,7 @@ struct SmallPostActionBar: View {
                         onReply()
                     }
                 )
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 SmallUnifiedRepostButton(
                     isReposted: state.isReposted,
@@ -244,7 +244,7 @@ struct SmallPostActionBar: View {
                         coordinator.toggleRepost(for: post)
                     }
                 )
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 SmallUnifiedLikeButton(
                     isLiked: state.isLiked,
@@ -255,7 +255,7 @@ struct SmallPostActionBar: View {
                         coordinator.toggleLike(for: post)
                     }
                 )
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 SmallUnifiedQuoteButton(
                     isQuoted: state.isQuoted,
@@ -265,7 +265,7 @@ struct SmallPostActionBar: View {
                         onQuote()
                     }
                 )
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 Button(action: {
                     HapticEngine.tap.trigger()
@@ -276,7 +276,7 @@ struct SmallPostActionBar: View {
                         .foregroundColor(.secondary)
                         .frame(minHeight: 44) // HIG min tap target
                 }
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: .trailing)
                 .accessibilityLabel("Share")
                 .accessibilityHint("Opens the share sheet for this post")
             } else {
@@ -290,7 +290,7 @@ struct SmallPostActionBar: View {
                         onReply()
                     }
                 )
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 SmallUnifiedRepostButton(
                     isReposted: post.isReposted,
@@ -300,7 +300,7 @@ struct SmallPostActionBar: View {
                         onRepost()
                     }
                 )
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 SmallUnifiedLikeButton(
                     isLiked: post.isLiked,
@@ -311,7 +311,7 @@ struct SmallPostActionBar: View {
                         onLike()
                     }
                 )
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 SmallUnifiedQuoteButton(
                     isQuoted: post.isQuoted,
@@ -321,7 +321,7 @@ struct SmallPostActionBar: View {
                         onQuote()
                     }
                 )
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 Button(action: {
                     HapticEngine.tap.trigger()
@@ -332,13 +332,14 @@ struct SmallPostActionBar: View {
                         .foregroundColor(.secondary)
                         .frame(minHeight: 44) // HIG min tap target
                 }
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: .trailing)
                 .accessibilityLabel("Share")
                 .accessibilityHint("Opens the share sheet for this post")
             }
         }
         .padding(.top, 4)
         .padding(.bottom, 4)
+        .padding(.horizontal, -12)
     }
 }
 
@@ -398,7 +399,7 @@ struct PostActionBarWithViewModel: View {
                 .accessibilityLabel("Reply")
                 .accessibilityValue(smallReplyValue(count: state.replyCount, isReplied: state.isReplied))
                 .accessibilityHint("Opens the reply composer")
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 UnifiedRepostButton(
                     isReposted: state.isReposted,
@@ -410,7 +411,7 @@ struct PostActionBarWithViewModel: View {
                 .accessibilityValue(smallRepostValue(count: state.repostCount, isReposted: state.isReposted))
                 .accessibilityHint(state.isReposted ? "Removes your repost" : "Reposts to your timeline")
                 .accessibilityAddTraits(state.isReposted ? .isSelected : [])
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 UnifiedLikeButton(
                     isLiked: state.isLiked,
@@ -423,7 +424,7 @@ struct PostActionBarWithViewModel: View {
                 .accessibilityValue(smallLikeValue(count: state.likeCount, isLiked: state.isLiked))
                 .accessibilityHint(state.isLiked ? "Removes your like" : "Likes this post")
                 .accessibilityAddTraits(state.isLiked ? .isSelected : [])
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 UnifiedQuoteButton(
                     isQuoted: state.isQuoted,
@@ -436,7 +437,7 @@ struct PostActionBarWithViewModel: View {
                 .accessibilityLabel("Quote")
                 .accessibilityHint("Opens the composer with this post quoted")
                 .accessibilityAddTraits(state.isQuoted ? .isSelected : [])
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 PostShareButton(
                     post: viewModel.post,
@@ -444,7 +445,7 @@ struct PostActionBarWithViewModel: View {
                 )
                 .accessibilityLabel("Share")
                 .accessibilityHint("Opens share options")
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             } else {
                 UnifiedReplyButton(
                     count: viewModel.replyCount,
@@ -458,7 +459,7 @@ struct PostActionBarWithViewModel: View {
                 .accessibilityLabel("Reply")
                 .accessibilityValue(smallReplyValue(count: viewModel.replyCount, isReplied: viewModel.post.isReplied))
                 .accessibilityHint("Opens the reply composer")
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 UnifiedRepostButton(
                     isReposted: viewModel.isReposted,
@@ -470,7 +471,7 @@ struct PostActionBarWithViewModel: View {
                 .accessibilityValue(smallRepostValue(count: viewModel.repostCount, isReposted: viewModel.isReposted))
                 .accessibilityHint(viewModel.isReposted ? "Removes your repost" : "Reposts to your timeline")
                 .accessibilityAddTraits(viewModel.isReposted ? .isSelected : [])
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 UnifiedLikeButton(
                     isLiked: viewModel.isLiked,
@@ -483,7 +484,7 @@ struct PostActionBarWithViewModel: View {
                 .accessibilityValue(smallLikeValue(count: viewModel.likeCount, isLiked: viewModel.isLiked))
                 .accessibilityHint(viewModel.isLiked ? "Removes your like" : "Likes this post")
                 .accessibilityAddTraits(viewModel.isLiked ? .isSelected : [])
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 UnifiedQuoteButton(
                     isQuoted: viewModel.post.isQuoted,
@@ -496,16 +497,17 @@ struct PostActionBarWithViewModel: View {
                 .accessibilityLabel("Quote")
                 .accessibilityHint("Opens the composer with this post quoted")
                 .accessibilityAddTraits(viewModel.post.isQuoted ? .isSelected : [])
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 44, maxWidth: 64, alignment: .leading)
 
                 PostShareButton(
                     post: viewModel.post,
                     onTap: onShare
                 )
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
         .padding(.vertical, 2)
+        .padding(.horizontal, -12)
     }
 
     // MARK: - Accessibility values

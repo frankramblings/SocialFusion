@@ -475,34 +475,26 @@ struct ContentView: View {
 
     private var noAccountView: some View {
         VStack(spacing: 20) {
-            Image(systemName: "person.crop.circle")
-                .font(.system(size: 50))
-                .foregroundStyle(Color(.systemGray3).gradient)
-                .symbolRenderingMode(.hierarchical)
-                .accessibilityHidden(true)
+            EmptyStateHalo(systemImage: "person.crop.circle")
 
             if serviceManager.accounts.isEmpty {
                 Text("No Accounts Added")
-                    .font(.title3)
-                    .fontWeight(.medium)
+                    .font(.title3.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
                 Button("Add Account") {
                     HapticEngine.tap.trigger()
                     showAddAccountView = true
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(FlatCapsuleButtonStyle())
             } else {
                 Text("No Account Selected")
-                    .font(.title3)
-                    .fontWeight(.medium)
+                    .font(.title3.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
                 Button("Select Account") {
                     HapticEngine.tap.trigger()
                     showAccountPicker = true
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(FlatCapsuleButtonStyle())
                 .sheet(isPresented: $showAccountPicker) {
                     AccountPickerSheet(
                         selectedAccountId: $selectedAccountId,

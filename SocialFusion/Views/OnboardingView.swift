@@ -84,7 +84,6 @@ struct OnboardingView: View {
                             .background(
                                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                                     .fill(Color.accentColor.gradient)
-                                    .shadow(color: Color.accentColor.opacity(0.35), radius: 12, x: 0, y: 4)
                             )
                     }
                     .buttonStyle(PressableButtonStyle())

@@ -88,7 +88,6 @@ struct TagDetailView: View {
                                 .background(
                                     Capsule()
                                         .fill(Color.accentColor.gradient)
-                                        .shadow(color: Color.accentColor.opacity(0.3), radius: 8, x: 0, y: 3)
                                 )
                         }
                         .buttonStyle(.plain)
