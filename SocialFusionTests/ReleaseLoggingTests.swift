@@ -124,8 +124,10 @@ final class ReleaseLoggingTests: XCTestCase {
     )
   }
 
-  /// Ensure timeout/slow LP logs only emit for actual fallback paths.
-  func testLinkPreviewTimeoutAndSlowLogsAreGuardedByFallbackCondition() {
+  /// Link cards with server data no longer fetch on the device at all, so the
+  /// link preview has no timeout/slow diagnostics left to guard. Keep it that
+  /// way: no unconditional console output from the card.
+  func testLinkPreviewEmitsNoConsoleLogs() {
     let file = "SocialFusion/Views/Components/StabilizedLinkPreview.swift"
     let path = (sourceRoot as NSString).appendingPathComponent(file)
     guard let content = try? String(contentsOfFile: path, encoding: .utf8) else {
@@ -133,16 +135,9 @@ final class ReleaseLoggingTests: XCTestCase {
       return
     }
 
-    let timeoutPattern = #"if\s*!serverFieldsExist\s*\{[\s\S]*?\[LinkPreview\] TIMEOUT"#
-    let slowPattern = #"if\s*!serverFieldsExist\s*\{[\s\S]*?\[LinkPreview\] SLOW"#
-
-    XCTAssertTrue(
-      content.range(of: timeoutPattern, options: .regularExpression) != nil,
-      "TIMEOUT logs should be emitted only when server card fields are absent"
-    )
-    XCTAssertTrue(
-      content.range(of: slowPattern, options: .regularExpression) != nil,
-      "SLOW logs should be emitted only when server card fields are absent"
+    XCTAssertFalse(
+      content.contains("print("),
+      "StabilizedLinkPreview should not print to the console"
     )
   }
 

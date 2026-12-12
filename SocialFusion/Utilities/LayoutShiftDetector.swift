@@ -200,6 +200,19 @@ enum TimelineRowHeightLog {
     }
 }
 
+/// Logs how link-card images end up, so the UI test can count cards left
+/// without a picture. No-op outside DEBUG UI-test runs.
+enum LinkCardImageLog {
+    private static let logger = Logger(subsystem: "SocialFusion", category: "CardImage")
+
+    static func record(_ url: URL?, _ outcome: String) {
+        #if DEBUG
+        guard UITestHooks.isEnabled else { return }
+        logger.warning("[CARD IMAGE] \(url?.path ?? "nil", privacy: .public) \(outcome, privacy: .public)")
+        #endif
+    }
+}
+
 extension View {
     /// Logs height changes of a timeline row. No-op outside DEBUG UI-test runs.
     @ViewBuilder

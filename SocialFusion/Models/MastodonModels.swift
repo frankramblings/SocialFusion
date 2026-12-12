@@ -153,6 +153,7 @@ public class MastodonStatus: Codable {
     public let bookmarked: Bool?
     public let card: MastodonCard?  // Link preview card
     public let poll: MastodonPoll?
+    public let quote: MastodonQuote?  // Native quote post (Mastodon 4.4+)
 
     public init(
         id: String,
@@ -178,7 +179,8 @@ public class MastodonStatus: Codable {
         reblogged: Bool?,
         bookmarked: Bool?,
         card: MastodonCard? = nil,
-        poll: MastodonPoll? = nil
+        poll: MastodonPoll? = nil,
+        quote: MastodonQuote? = nil
     ) {
         self.id = id
         self.createdAt = createdAt
@@ -204,6 +206,7 @@ public class MastodonStatus: Codable {
         self.bookmarked = bookmarked
         self.card = card
         self.poll = poll
+        self.quote = quote
     }
 
     public enum CodingKeys: String, CodingKey {
@@ -219,6 +222,32 @@ public class MastodonStatus: Codable {
         case inReplyToAccountId = "in_reply_to_account_id"
         case favourited, reblogged, bookmarked
         case poll
+        case quote
+    }
+}
+
+/// A native quote attached to a status. The server sends the quoted status
+/// inline, so the quote can be drawn with the post instead of fetched after
+/// it. Decoding never throws: an unexpected shape yields an empty quote
+/// rather than failing the whole status.
+public struct MastodonQuote: Codable {
+    public let state: String?
+    public let quotedStatus: MastodonStatus?
+
+    enum CodingKeys: String, CodingKey {
+        case state
+        case quotedStatus = "quoted_status"
+    }
+
+    public init(state: String?, quotedStatus: MastodonStatus?) {
+        self.state = state
+        self.quotedStatus = quotedStatus
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try? decoder.container(keyedBy: CodingKeys.self)
+        state = try? container?.decodeIfPresent(String.self, forKey: .state)
+        quotedStatus = try? container?.decodeIfPresent(MastodonStatus.self, forKey: .quotedStatus)
     }
 }
 

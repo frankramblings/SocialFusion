@@ -178,7 +178,11 @@ extension Post {
             let regularLinks = allLinks.filter {
                 !URLService.shared.isSocialMediaPostURL($0) && !URLService.shared.isYouTubeURL($0)
             }
-            let firstYouTubeLink = youtubeLinks.first
+            // A card that points at YouTube counts too: the text may carry
+            // only a shortened form of the link.
+            let firstYouTubeLink =
+                youtubeLinks.first
+                ?? primaryLink.flatMap { URLService.shared.isYouTubeURL($0) ? $0 : nil }
 
             // Calculate which link to preview
             let finalPreviewLink: URL? = {
@@ -226,33 +230,15 @@ extension Post {
         if preventNestedQuotes {
             EmptyView()
         } else if let quotedPost = quotedPost {
-            let quotedPostURL: URL? = {
-                if let officialQuoteURL = self.quotedPostURL {
-                    return officialQuoteURL
+            // The quote came with the post, so draw it as is. Re-fetching it
+            // and swapping the result in changed the row's height after it
+            // was on screen.
+            QuotedPostView(post: quotedPost) {
+                if let onQuotePostTap = onQuotePostTap {
+                    onQuotePostTap(quotedPost)
                 }
-                if let url = URL(string: quotedPost.originalURL),
-                    URLService.shared.isSocialMediaPostURL(url)
-                {
-                    return url
-                }
-                return nil
-            }()
-
-            if quotedPost.attachments.isEmpty, let quotedPostURL = quotedPostURL {
-                FetchQuotePostView(
-                    url: quotedPostURL,
-                    onQuotePostTap: onQuotePostTap,
-                    fallbackPost: quotedPost
-                )
-                .padding(.top, 8)
-            } else {
-                QuotedPostView(post: quotedPost) {
-                    if let onQuotePostTap = onQuotePostTap {
-                        onQuotePostTap(quotedPost)
-                    }
-                }
-                .padding(.top, 8)
             }
+            .padding(.top, 8)
         } else if let quotedPostURL = self.quotedPostURL {
             FetchQuotePostView(
                 url: quotedPostURL,

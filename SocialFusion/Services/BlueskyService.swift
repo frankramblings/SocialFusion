@@ -188,6 +188,77 @@ public final class BlueskyService: Sendable {
         }
     }
 
+    // MARK: - Quoted post embeds
+
+    /// Media and link card of a quoted post.
+    struct QuotedEmbedContent {
+        var attachments: [Post.Attachment] = []
+        var linkURL: URL?
+        var linkTitle: String?
+        var linkDescription: String?
+        var linkThumbnail: URL?
+    }
+
+    /// The quoted post's view record inside a post embed, for both a plain
+    /// quote (`record#view`) and a quote with the quoter's own media
+    /// (`recordWithMedia#view`, where it sits one level deeper).
+    static func quotedViewRecord(in embed: [String: Any]) -> [String: Any]? {
+        guard let type = embed["$type"] as? String,
+            let outer = embed["record"] as? [String: Any]
+        else { return nil }
+        switch type {
+        case "app.bsky.embed.record#view": return outer
+        case "app.bsky.embed.recordWithMedia#view": return outer["record"] as? [String: Any]
+        default: return nil
+        }
+    }
+
+    /// Reads the rendered `embeds` of a quoted post's view record: images and
+    /// video with their aspect ratios, and the external link card.
+    static func quotedEmbedContent(from viewRecord: [String: Any]) -> QuotedEmbedContent {
+        var content = QuotedEmbedContent()
+
+        func dimensions(_ view: [String: Any]) -> (Int?, Int?) {
+            let ratio = view["aspectRatio"] as? [String: Any]
+            return (
+                (ratio?["width"] as? NSNumber)?.intValue,
+                (ratio?["height"] as? NSNumber)?.intValue
+            )
+        }
+
+        func read(_ view: [String: Any]) {
+            for image in view["images"] as? [[String: Any]] ?? [] {
+                guard let fullsize = image["fullsize"] as? String, URL(string: fullsize) != nil
+                else { continue }
+                let (width, height) = dimensions(image)
+                content.attachments.append(
+                    Post.Attachment(
+                        url: fullsize, type: .image, altText: image["alt"] as? String,
+                        thumbnailURL: image["thumb"] as? String, width: width, height: height))
+            }
+            if let playlist = view["playlist"] as? String, URL(string: playlist) != nil {
+                let (width, height) = dimensions(view)
+                content.attachments.append(
+                    Post.Attachment(
+                        url: playlist, type: .video, altText: view["alt"] as? String ?? "Video",
+                        thumbnailURL: view["thumbnail"] as? String, width: width, height: height))
+            }
+            if let external = view["external"] as? [String: Any],
+                let uri = external["uri"] as? String
+            {
+                content.linkURL = URL(string: uri)
+                content.linkTitle = external["title"] as? String
+                content.linkDescription = external["description"] as? String
+                content.linkThumbnail = (external["thumb"] as? String).flatMap { URL(string: $0) }
+            }
+            // recordWithMedia#view keeps the media one level down
+            if let media = view["media"] as? [String: Any] { read(media) }
+        }
+
+        for view in viewRecord["embeds"] as? [[String: Any]] ?? [] { read(view) }
+        return content
+    }
+
     // MARK: - Authentication
 
     /// Authenticate with Bluesky
@@ -1929,9 +2000,7 @@ public final class BlueskyService: Sendable {
                 }
 
                 // Handle direct record embed (quote post) - check for app.bsky.embed.record#view
-                if let embedType = embed["$type"] as? String,
-                    embedType == "app.bsky.embed.record#view",
-                    let record = embed["record"] as? [String: Any],
+                if let record = Self.quotedViewRecord(in: embed),
                     let quotedUri = record["uri"] as? String,
                     let quotedAuthor = record["author"] as? [String: Any],
                     let quotedHandle = quotedAuthor["handle"] as? String
@@ -2039,6 +2108,14 @@ public final class BlueskyService: Sendable {
                             }
                         }
 
+                        // The rendered media and link card of the quoted post
+                        // arrive in `embeds`; with them the quote is complete
+                        // on first layout and never has to be re-fetched.
+                        let quotedEmbeds = Self.quotedEmbedContent(from: record)
+                        if quotedAttachments.isEmpty {
+                            quotedAttachments = quotedEmbeds.attachments
+                        }
+
                         quotedPost = Post(
                             id: quotedUri,
                             content: quotedText,
@@ -2062,6 +2139,10 @@ public final class BlueskyService: Sendable {
                             quotedPostUri: nil,
                             quotedPostAuthorHandle: nil,
                             cid: record["cid"] as? String,
+                            primaryLinkURL: quotedEmbeds.linkURL,
+                            primaryLinkTitle: quotedEmbeds.linkTitle,
+                            primaryLinkDescription: quotedEmbeds.linkDescription,
+                            primaryLinkThumbnailURL: quotedEmbeds.linkThumbnail,
                             blueskyLikeRecordURI: nil,  // Quoted posts don't have user interaction records
                             blueskyRepostRecordURI: nil
                         )
@@ -2795,6 +2876,7 @@ public final class BlueskyService: Sendable {
                         let quotedText = quotedValue["text"] as? String,
                         let quotedCreatedAt = quotedValue["createdAt"] as? String
                     {
+                        let quotedEmbeds = Self.quotedEmbedContent(from: record)
                         quotedPost = Post(
                             id: quotedPostUri ?? "",
                             content: quotedText,
@@ -2806,7 +2888,11 @@ public final class BlueskyService: Sendable {
                             createdAt: DateParser.parse(quotedCreatedAt) ?? Date(),
                             platform: .bluesky,
                             originalURL: "",
-                            attachments: []
+                            attachments: quotedEmbeds.attachments,
+                            primaryLinkURL: quotedEmbeds.linkURL,
+                            primaryLinkTitle: quotedEmbeds.linkTitle,
+                            primaryLinkDescription: quotedEmbeds.linkDescription,
+                            primaryLinkThumbnailURL: quotedEmbeds.linkThumbnail
                         )
                     }
                 } else if embedType == "app.bsky.embed.recordWithMedia#view" {
