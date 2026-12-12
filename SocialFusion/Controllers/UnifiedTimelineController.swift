@@ -669,18 +669,61 @@ class UnifiedTimelineController: ObservableObject {
 
     private static func makeTestPosts(count: Int, platform: SocialPlatform) -> [Post] {
         let now = Date()
+        let authors: [(String, String)] = [
+            ("Ada Okafor", "ada@mastodon.social"), ("Sam Reyes", "samreyes.bsky.social"),
+            ("Priya Nair", "priya@hachyderm.io"), ("Tom Lindqvist", "toml.bsky.social"),
+        ]
+        let bodies = [
+            "Finally got the garden shed wired up. Two outlets, one light, zero electrocutions. Calling that a win.",
+            "Morning light over the harbour today.",
+            "This is a good read on why small apps keep outliving the big ones.",
+            "Completely agree with this.",
+            "Two from the weekend hike.",
+            "Reminder that the library book sale is Saturday. Bring a tote bag, you will need it.",
+            "Hot take: the best feature is the one you delete.",
+            "Coffee first. Then opinions.",
+        ]
         return (0..<count).map { index in
             let id = "ui-test-\(platform.rawValue)-\(UUID().uuidString)-\(index)"
+            let author = authors[index % authors.count]
+            let rowPlatform: SocialPlatform = author.1.contains("bsky") ? .bluesky : .mastodon
+            var attachments: [Post.Attachment] = []
+            if index % 8 == 1 {
+                attachments = [.init(url: "https://picsum.photos/id/1018/1200/800", type: .image, altText: "A harbour at sunrise", width: 1200, height: 800)]
+            } else if index % 8 == 4 {
+                attachments = [
+                    .init(url: "https://picsum.photos/id/1036/900/900", type: .image, altText: "A snowy ridge", width: 900, height: 900),
+                    .init(url: "https://picsum.photos/id/1043/900/900", type: .image, altText: "A trail through pines", width: 900, height: 900),
+                ]
+            }
+            let quoted: Post? = index % 8 == 3
+                ? Post(
+                    id: id + "-quoted", content: "Ship the small thing. Then ship the next small thing.",
+                    authorName: "Priya Nair", authorUsername: "priya@hachyderm.io",
+                    authorProfilePictureURL: "", createdAt: now.addingTimeInterval(-3600),
+                    platform: .mastodon, originalURL: "https://example.com/\(id)-quoted",
+                    platformSpecificId: id + "-quoted")
+                : nil
+            let isLink = index % 8 == 2
             return Post(
                 id: id,
-                content: "UI Test Post \(index)",
-                authorName: "UI Test",
-                authorUsername: "ui-test",
+                content: "\(bodies[index % bodies.count]) (UI Test Post \(index))",
+                authorName: author.0,
+                authorUsername: author.1,
                 authorProfilePictureURL: "",
-                createdAt: now.addingTimeInterval(-Double(index)),
-                platform: platform,
+                createdAt: now.addingTimeInterval(-Double(index) * 540),
+                platform: platform == .mastodon ? rowPlatform : platform,
                 originalURL: "https://example.com/\(id)",
-                platformSpecificId: id
+                attachments: attachments,
+                likeCount: (index * 7) % 23,
+                repostCount: (index * 3) % 9,
+                replyCount: index % 4,
+                platformSpecificId: id,
+                quotedPost: quoted,
+                primaryLinkURL: isLink ? URL(string: "https://example.com/small-apps") : nil,
+                primaryLinkTitle: isLink ? "Why small apps outlive the big ones" : nil,
+                primaryLinkDescription: isLink ? "A look at maintenance, taste and staying power in indie software." : nil,
+                primaryLinkThumbnailURL: isLink ? URL(string: "https://picsum.photos/id/180/1200/630") : nil
             )
         }
     }
